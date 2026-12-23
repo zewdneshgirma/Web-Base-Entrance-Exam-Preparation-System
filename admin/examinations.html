@@ -1,0 +1,581 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create & Manage Examinations - Entrance Exam Preparation System</title>
+    <link rel="stylesheet" href="../style.css">
+
+    <style>
+        .navbar { background-color: #FFFFFF !important; border-bottom: 1px solid #E2E8F0; }
+        .navbar .logo, .navbar .nav-links a { color: #162B4D !important; }
+        .navbar .nav-links a:hover, .navbar .nav-links a.active-page { color: #2563EB !important; font-weight: bold; }
+
+        .wide-card { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); margin-bottom: 30px; width: 100%; }
+        .exam-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; margin-bottom: 20px; }
+        .question-block { background: #F8FAFC; border: 1px solid #CBD5E1; border-left: 5px solid #2563EB; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+        .question-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .question-header h3 { color: #162B4D; margin: 0; }
+        .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 15px; margin: 15px 0; }
+
+        .btn-add-q { background: #059669; color: white; border: none; padding: 12px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; margin-right: 10px; }
+        .btn-remove-q { background: #DC2626; color: white; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-size: 13px; }
+        .btn-save-exam { background: #2563EB; color: white; border: none; padding: 12px 28px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 16px; }
+
+        .stream-section-title { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 8px; margin-bottom: 15px; font-size: 18px; }
+        .natural-header { background: #EFF6FF; color: #1E40AF; border-left: 5px solid #2563EB; }
+        .social-header { background: #FEF3C7; color: #92400E; border-left: 5px solid #D97706; }
+
+        .question-block input, .question-block select { width: 100%; }
+        .table-action { background: #DC2626; color: white; border: none; padding: 7px 12px; border-radius: 5px; cursor: pointer; }
+        .table-action:hover, .btn-remove-q:hover { background: #B91C1C; }
+        .btn-add-q:hover { background: #047857; }
+        .btn-save-exam:hover { background: #1D4ED8; }
+
+        @media(max-width: 600px) {
+            .wide-card { padding: 15px; }
+            .btn-add-q, .btn-save-exam { width: 100%; margin: 5px 0; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="nav-container">
+        <h2 class="logo">Entrance Exam Preparation System</h2>
+        <nav class="nav-links">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="students.html">Students</a>
+            <a href="subjects.html">Subjects</a>
+            <a href="materials.html">Materials</a>
+            <a href="questions.html">Past Exams</a>
+            <a href="examinations.html" class="active-page">Examinations</a>
+            <a href="results.html">Results</a>
+            <a href="../index.html">Website</a>
+            <a href="#" id="logoutBtn" style="color:#DC2626 !important;">Logout</a>
+        </nav>
+    </div>
+</header>
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+        <h2>Admin Panel</h2>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="students.html">Manage Students</a>
+        <a href="subjects.html">Manage Subjects</a>
+        <a href="materials.html">Manage Materials</a>
+        <a href="questions.html">Upload Past Exams</a>
+        <a href="examinations.html" class="active-page">Manage Examinations</a>
+        <a href="results.html">View Results</a>
+    </aside>
+
+    <main class="dashboard-content">
+
+        <h1>Create & Manage Examinations</h1>
+        <p>Create examinations and organize them into Natural Science and Social Science streams.</p>
+
+        <section class="wide-card">
+
+            <h2 style="color:#162B4D; margin-bottom:20px;">1. Examination Details</h2>
+
+            <form id="createExamForm">
+
+                <div class="exam-grid">
+
+                    <div class="form-group">
+                        <label for="examTitle">Examination Title</label>
+                        <input type="text" id="examTitle" placeholder="e.g. Grade 12 Physics Mock Exam" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="examSubject">Select Subject</label>
+                        <select id="examSubject" required>
+                            <option value="">-- Select Subject --</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="examStream">Academic Stream</label>
+                        <select id="examStream" required>
+                            <option value="Natural Science">Natural Science</option>
+                            <option value="Social Science">Social Science</option>
+                            <option value="Common">Common (Both Streams)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="examDuration">Duration (Minutes)</label>
+                        <input type="number" id="examDuration" value="30" min="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="passScore">Pass Percentage (%)</label>
+                        <input type="number" id="passScore" value="50" min="1" max="100" required>
+                    </div>
+
+                </div>
+
+                <hr style="margin:25px 0; border:0; border-top:1px solid #E2E8F0;">
+
+                <h2 style="color:#162B4D; margin-bottom:15px;">2. Multiple-Choice Questions</h2>
+
+                <div id="questionsContainer"></div>
+
+                <div style="margin-top:20px;">
+                    <button type="button" id="addQuestionBtn" class="btn-add-q">+ Add Another Question</button>
+                    <button type="submit" class="btn-save-exam">Create Exam & Save Questions</button>
+                </div>
+
+            </form>
+        </section>
+
+        <section class="wide-card">
+
+            <div class="stream-section-title natural-header">
+                <strong>Natural Science Examinations</strong>
+            </div>
+
+            <div style="overflow-x:auto;">
+                <table style="width:100%; border-collapse:collapse;">
+                    <thead>
+                        <tr style="background:#162B4D; color:white; text-align:left;">
+                            <th style="padding:12px;">No.</th>
+                            <th style="padding:12px;">Exam Title</th>
+                            <th style="padding:12px;">Subject</th>
+                            <th style="padding:12px;">Questions</th>
+                            <th style="padding:12px;">Duration</th>
+                            <th style="padding:12px;">Pass Mark</th>
+                            <th style="padding:12px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="naturalExamBody"></tbody>
+                </table>
+            </div>
+
+            <p id="emptyNaturalMsg" style="text-align:center; margin-top:15px; color:#64748B;">
+                No Natural Science examinations created yet.
+            </p>
+
+        </section>
+
+        <section class="wide-card">
+
+            <div class="stream-section-title social-header">
+                <strong>Social Science Examinations</strong>
+            </div>
+
+            <div style="overflow-x:auto;">
+                <table style="width:100%; border-collapse:collapse;">
+                    <thead>
+                        <tr style="background:#162B4D; color:white; text-align:left;">
+                            <th style="padding:12px;">No.</th>
+                            <th style="padding:12px;">Exam Title</th>
+                            <th style="padding:12px;">Subject</th>
+                            <th style="padding:12px;">Questions</th>
+                            <th style="padding:12px;">Duration</th>
+                            <th style="padding:12px;">Pass Mark</th>
+                            <th style="padding:12px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="socialExamBody"></tbody>
+                </table>
+            </div>
+
+            <p id="emptySocialMsg" style="text-align:center; margin-top:15px; color:#64748B;">
+                No Social Science examinations created yet.
+            </p>
+
+        </section>
+
+    </main>
+</div>
+
+<footer class="footer">
+    <p>&copy; 2026 Entrance Exam Preparation System. All Rights Reserved.</p>
+</footer>
+
+<script>
+
+    const examSubjectSelect = document.getElementById("examSubject");
+    const examStreamSelect = document.getElementById("examStream");
+    const questionsContainer = document.getElementById("questionsContainer");
+
+    function getStorageData(key) {
+        try {
+            const data = JSON.parse(localStorage.getItem(key));
+            return Array.isArray(data) ? data : [];
+        } catch (e) {
+            console.error("Error reading storage:", e);
+            return [];
+        }
+    }
+
+    function detectStream(exam) {
+
+        if (exam.stream && exam.stream.trim() !== "") {
+            return exam.stream.trim().toLowerCase();
+        }
+
+        const subName = (exam.subject || "").trim().toLowerCase();
+        const allSubs = getStorageData("subjects");
+
+        const foundSub = allSubs.find(s =>
+            (s.name || "").trim().toLowerCase() === subName
+        );
+
+        if (foundSub && foundSub.stream) {
+            return foundSub.stream.trim().toLowerCase();
+        }
+
+        if (
+            subName.includes("natural") ||
+            ["physics", "chemistry", "biology"].some(k => subName.includes(k))
+        ) {
+            return "natural science";
+        }
+
+        if (
+            subName.includes("social") ||
+            ["history", "geography", "economics"].some(k => subName.includes(k))
+        ) {
+            return "social science";
+        }
+
+        return "common";
+    }
+
+    function loadSubjects() {
+
+        const subjects = getStorageData("subjects");
+
+        examSubjectSelect.innerHTML = '<option value="">-- Select Subject --</option>';
+
+        subjects.forEach(sub => {
+
+            if (!sub || !sub.name) return;
+
+            const opt = document.createElement("option");
+
+            opt.value = sub.name;
+            opt.textContent = sub.name + (sub.stream ? " (" + sub.stream + ")" : "");
+            opt.dataset.stream = sub.stream || "";
+
+            examSubjectSelect.appendChild(opt);
+
+        });
+
+    }
+
+    examSubjectSelect.addEventListener("change", function() {
+
+        const selectedOpt = this.options[this.selectedIndex];
+        const st = (selectedOpt.dataset.stream || "").toLowerCase();
+
+        if (st.includes("natural")) {
+            examStreamSelect.value = "Natural Science";
+        } else if (st.includes("social")) {
+            examStreamSelect.value = "Social Science";
+        } else if (st.includes("both") || st.includes("common")) {
+            examStreamSelect.value = "Common";
+        }
+
+    });
+
+    function addQuestionBlock() {
+
+        const qIndex = questionsContainer.children.length + 1;
+
+        const block = document.createElement("div");
+        block.className = "question-block";
+
+        block.innerHTML = `
+            <div class="question-header">
+                <h3>Question #${qIndex}</h3>
+
+                ${qIndex > 1 ? `
+                    <button type="button" class="btn-remove-q">
+                        Remove
+                    </button>
+                ` : ""}
+            </div>
+
+            <div class="form-group">
+                <label>Question Text</label>
+                <textarea class="q-text" rows="3" placeholder="Enter your question here" required></textarea>
+            </div>
+
+            <div class="options-grid">
+
+                <div class="form-group">
+                    <label>Option A</label>
+                    <input type="text" class="q-optA" placeholder="Option A" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Option B</label>
+                    <input type="text" class="q-optB" placeholder="Option B" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Option C</label>
+                    <input type="text" class="q-optC" placeholder="Option C" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Option D</label>
+                    <input type="text" class="q-optD" placeholder="Option D" required>
+                </div>
+
+            </div>
+
+            <div class="form-group">
+                <label>Correct Answer</label>
+                <select class="q-answer" required>
+                    <option value="">-- Select Correct Answer --</option>
+                    <option value="A">Option A</option>
+                    <option value="B">Option B</option>
+                    <option value="C">Option C</option>
+                    <option value="D">Option D</option>
+                </select>
+            </div>
+        `;
+
+        questionsContainer.appendChild(block);
+
+        const removeButton = block.querySelector(".btn-remove-q");
+
+        if (removeButton) {
+            removeButton.addEventListener("click", function() {
+                removeQuestionBlock(this);
+            });
+        }
+
+    }
+
+    function removeQuestionBlock(btn) {
+
+        btn.closest(".question-block").remove();
+
+        Array.from(questionsContainer.children).forEach((blk, idx) => {
+            blk.querySelector("h3").textContent = "Question #" + (idx + 1);
+        });
+
+    }
+
+    document.getElementById("addQuestionBtn").addEventListener("click", addQuestionBlock);
+
+    document.getElementById("createExamForm").addEventListener("submit", function(event) {
+
+        event.preventDefault();
+
+        const title = document.getElementById("examTitle").value.trim();
+        const subject = examSubjectSelect.value;
+        const stream = examStreamSelect.value;
+        const duration = Number(document.getElementById("examDuration").value);
+        const passScore = Number(document.getElementById("passScore").value);
+
+        if (!title || !subject || duration < 1 || passScore < 1 || passScore > 100) {
+            return;
+        }
+
+        const blocks = questionsContainer.querySelectorAll(".question-block");
+
+        if (blocks.length === 0) {
+            return;
+        }
+
+        const examQuestionsList = [];
+        const globalQuestions = getStorageData("examQuestions");
+
+        for (let index = 0; index < blocks.length; index++) {
+
+            const block = blocks[index];
+
+            const questionText = block.querySelector(".q-text").value.trim();
+            const optionA = block.querySelector(".q-optA").value.trim();
+            const optionB = block.querySelector(".q-optB").value.trim();
+            const optionC = block.querySelector(".q-optC").value.trim();
+            const optionD = block.querySelector(".q-optD").value.trim();
+            const answer = block.querySelector(".q-answer").value;
+
+            if (!questionText || !optionA || !optionB || !optionC || !optionD || !answer) {
+                return;
+            }
+
+            const qObj = {
+                id: Date.now() + index,
+                subject: subject,
+                stream: stream,
+                question: questionText,
+                options: {
+                    A: optionA,
+                    B: optionB,
+                    C: optionC,
+                    D: optionD
+                },
+                answer: answer
+            };
+
+            examQuestionsList.push(qObj);
+            globalQuestions.push(qObj);
+
+        }
+
+        const examinations = getStorageData("examinations");
+
+        examinations.push({
+            id: Date.now(),
+            title: title,
+            subject: subject,
+            stream: stream,
+            duration: duration,
+            passScore: passScore,
+            totalQuestions: examQuestionsList.length,
+            questions: examQuestionsList,
+            createdAt: new Date().toLocaleDateString()
+        });
+
+        try {
+
+            localStorage.setItem("examQuestions", JSON.stringify(globalQuestions));
+            localStorage.setItem("examinations", JSON.stringify(examinations));
+
+            this.reset();
+            questionsContainer.innerHTML = "";
+
+            addQuestionBlock();
+            loadSubjects();
+            displayExams();
+
+        } catch (error) {
+            console.error("Error saving examination:", error);
+        }
+
+    });
+
+    function renderRows(list, tbodyEl, emptyMsgEl) {
+
+        tbodyEl.innerHTML = "";
+
+        if (list.length === 0) {
+            emptyMsgEl.style.display = "block";
+            return;
+        }
+
+        emptyMsgEl.style.display = "none";
+
+        list.forEach((exam, idx) => {
+
+            const tr = document.createElement("tr");
+            tr.style.borderBottom = "1px solid #ddd";
+
+            const values = [
+                idx + 1,
+                exam.title,
+                exam.subject,
+                (exam.totalQuestions ?? exam.questions?.length ?? 0) + " Qs",
+                exam.duration + " mins",
+                exam.passScore + "%"
+            ];
+
+            values.forEach(value => {
+
+                const td = document.createElement("td");
+                td.style.padding = "12px";
+                td.textContent = value;
+
+                tr.appendChild(td);
+
+            });
+
+            const actionTd = document.createElement("td");
+            actionTd.style.padding = "12px";
+
+            const deleteBtn = document.createElement("button");
+            deleteBtn.type = "button";
+            deleteBtn.textContent = "Delete";
+            deleteBtn.className = "table-action";
+
+            deleteBtn.addEventListener("click", function() {
+                deleteExam(exam.id);
+            });
+
+            actionTd.appendChild(deleteBtn);
+            tr.appendChild(actionTd);
+            tbodyEl.appendChild(tr);
+
+        });
+
+    }
+
+    function displayExams() {
+
+        const examinations = getStorageData("examinations");
+
+        const naturalList = [];
+        const socialList = [];
+
+        examinations.forEach(exam => {
+
+            const st = detectStream(exam);
+
+            if (st.includes("natural")) {
+                naturalList.push(exam);
+            } else if (st.includes("social")) {
+                socialList.push(exam);
+            } else {
+                naturalList.push(exam);
+                socialList.push(exam);
+            }
+
+        });
+
+        renderRows(
+            naturalList,
+            document.getElementById("naturalExamBody"),
+            document.getElementById("emptyNaturalMsg")
+        );
+
+        renderRows(
+            socialList,
+            document.getElementById("socialExamBody"),
+            document.getElementById("emptySocialMsg")
+        );
+
+    }
+
+    function deleteExam(id) {
+
+        const examinations = getStorageData("examinations")
+            .filter(e => String(e.id) !== String(id));
+
+        localStorage.setItem("examinations", JSON.stringify(examinations));
+
+        displayExams();
+
+    }
+
+    document.getElementById("logoutBtn").addEventListener("click", function(e) {
+
+        e.preventDefault();
+
+        sessionStorage.removeItem("adminLoggedIn");
+        localStorage.removeItem("isAdminLoggedIn");
+        sessionStorage.removeItem("adminVerified");
+
+        window.location.replace("login.html");
+
+    });
+
+    loadSubjects();
+    addQuestionBlock();
+    displayExams();
+
+</script>
+
+</body>
+</html>

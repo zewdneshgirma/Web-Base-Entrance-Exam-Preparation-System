@@ -1,0 +1,308 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Dashboard - Entrance Exam Preparation System</title>
+
+    <!-- CSS File -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="navbar">
+        <div class="nav-container">
+
+            <a href="index.html" class="logo">
+                Entrance Exam Preparation System
+            </a>
+
+            <nav class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="dashboard.html" class="active-page">Dashboard</a>
+                <a href="subject.html">Subjects</a>
+                <a href="Examination.html">Examinations</a>
+                <a href="history.html">History</a>
+
+                <button class="logout-btn" onclick="logoutStudent()">
+                    Logout
+                </button>
+            </nav>
+
+        </div>
+    </header>
+
+
+    <!-- Dashboard Layout -->
+    <div class="dashboard-layout">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <h3>Student Menu</h3>
+
+            <a href="dashboard.html" class="active-page">
+                Dashboard
+            </a>
+
+            <a href="subject.html">
+                My Subjects
+            </a>
+
+            <a href="material.html">
+                Study Materials
+            </a>
+
+            <a href="Past-Exam.html">
+                Past Exams
+            </a>
+
+            <a href="Examination.html">
+                Examinations
+            </a>
+
+            <a href="history.html">
+                Exam History
+            </a>
+
+            <a href="result.html">
+                My Results
+            </a>
+
+        </aside>
+
+
+        <!-- Main Dashboard Content -->
+        <main class="dashboard-content">
+
+            <!-- Welcome Section -->
+            <section class="card">
+
+                <h1>
+                    Welcome,
+                    <span id="studentName">Student</span>!
+                </h1>
+
+                <p>
+                    Welcome to the Entrance Exam Preparation System.
+                    Prepare for your entrance examination using study
+                    materials, practice questions and mock examinations.
+                </p>
+
+            </section>
+
+
+            <!-- Student Information -->
+            <section class="card">
+
+                <h2>My Profile</h2>
+
+                <p>
+                    <strong>Full Name:</strong>
+                    <span id="profileName">Student</span>
+                </p>
+
+                <p>
+                    <strong>Email:</strong>
+                    <span id="profileEmail">Not available</span>
+                </p>
+
+                <p>
+                    <strong>Stream:</strong>
+                    <span id="profileStream">Not specified</span>
+                </p>
+
+            </section>
+
+
+            <!-- Dashboard Statistics -->
+            <section class="dashboard-cards">
+
+                <div class="dashboard-card">
+                    <h3>Total Subjects</h3>
+                    <h2 id="totalSubjects">0</h2>
+                    <p>Available subjects</p>
+                </div>
+
+                <div class="dashboard-card">
+                    <h3>Study Materials</h3>
+                    <h2 id="totalMaterials">0</h2>
+                    <p>Available materials</p>
+                </div>
+
+                <div class="dashboard-card">
+                    <h3>Examinations</h3>
+                    <h2 id="totalExaminations">0</h2>
+                    <p>Available examinations</p>
+                </div>
+
+                <div class="dashboard-card">
+                    <h3>My Attempts</h3>
+                    <h2 id="totalAttempts">0</h2>
+                    <p>Exams completed</p>
+                </div>
+
+            </section>
+
+
+            <!-- Learning Activities -->
+            <section class="card">
+
+                <h2>Learning Activities</h2>
+
+                <div class="feature-grid">
+
+                    <div class="feature-card">
+                        <h3>My Subjects</h3>
+                        <p>
+                            Explore available entrance examination subjects.
+                        </p>
+                        <a href="subject.html" class="btn-primary">
+                            View Subjects
+                        </a>
+                    </div>
+
+                    <div class="feature-card">
+                        <h3>Study Materials</h3>
+                        <p>
+                            Access learning materials and study resources.
+                        </p>
+                        <a href="material.html" class="btn-primary">
+                            View Materials
+                        </a>
+                    </div>
+
+                    <div class="feature-card">
+                        <h3>Past Exams</h3>
+                        <p>
+                            Practice using previous entrance examination papers.
+                        </p>
+                        <a href="Past-Exam.html" class="btn-primary">
+                            View Past Exams
+                        </a>
+                    </div>
+
+                    <div class="feature-card">
+                        <h3>Take Examination</h3>
+                        <p>
+                            Test your knowledge through available examinations.
+                        </p>
+                        <a href="Examination.html" class="btn-primary">
+                            Start Examination
+                        </a>
+                    </div>
+
+                    <div class="feature-card">
+                        <h3>Exam History</h3>
+                        <p>
+                            Review your previous examination attempts.
+                        </p>
+                        <a href="history.html" class="btn-primary">
+                            View History
+                        </a>
+                    </div>
+
+                    <div class="feature-card">
+                        <h3>My Results</h3>
+                        <p>
+                            View your latest examination result.
+                        </p>
+                        <a href="result.html" class="btn-primary">
+                            View Results
+                        </a>
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+
+    <!-- Footer -->
+    <footer class="footer">
+
+        <p>
+            &copy; 2026 Entrance Exam Preparation System.
+            All Rights Reserved.
+        </p>
+
+    </footer>
+
+
+    <!-- JavaScript Files -->
+    <script src="js/auth.js"></script>
+    <script src="js/navigation.js"></script>
+
+    <!-- Dashboard Statistics -->
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // Get current student
+            const student = getCurrentStudent();
+
+            // Display student information
+            if (student) {
+
+                document.getElementById("studentName").textContent =
+                    student.fullName || student.name || "Student";
+
+                document.getElementById("profileName").textContent =
+                    student.fullName || student.name || "Student";
+
+                document.getElementById("profileEmail").textContent =
+                    student.email || "Not available";
+
+                document.getElementById("profileStream").textContent =
+                    student.stream || "Not specified";
+
+            }
+
+            // Get data from localStorage
+            const subjects =
+                JSON.parse(localStorage.getItem("subjects")) || [];
+
+            const materials =
+                JSON.parse(localStorage.getItem("materials")) || [];
+
+            const examinations =
+                JSON.parse(localStorage.getItem("examinations")) || [];
+
+            const examHistory =
+                JSON.parse(localStorage.getItem("examHistory")) || [];
+
+            // Count current student's attempts
+            const studentAttempts = examHistory.filter(function (attempt) {
+
+                return student &&
+                    attempt.studentEmail === student.email;
+
+            });
+
+            // Display statistics
+            document.getElementById("totalSubjects").textContent =
+                subjects.length;
+
+            document.getElementById("totalMaterials").textContent =
+                materials.length;
+
+            document.getElementById("totalExaminations").textContent =
+                examinations.length;
+
+            document.getElementById("totalAttempts").textContent =
+                studentAttempts.length;
+
+        });
+
+    </script>
+
+</body>
+</html>

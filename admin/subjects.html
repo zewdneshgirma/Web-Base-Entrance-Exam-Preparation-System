@@ -1,0 +1,514 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Subjects - Admin</title>
+    <link rel="stylesheet" href="../style.css">
+
+    <style>
+        .navbar { background-color: #FFFFFF !important; border-bottom: 1px solid #E2E8F0; }
+        .navbar .logo, .navbar .nav-links a { color: #162B4D !important; }
+        .navbar .nav-links a.active-page { color: #2563EB !important; font-weight: bold; }
+
+        .wide-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .btn-save {
+            background: #162B4D;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-restore {
+            background: #059669;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        .btn-del {
+            background: #DC2626;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .stream-hdr {
+            padding: 12px 18px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .nat-hdr {
+            background: #EFF6FF;
+            color: #1E40AF;
+            border-left: 5px solid #2563EB;
+        }
+
+        .soc-hdr {
+            background: #FEF3C7;
+            color: #92400E;
+            border-left: 5px solid #D97706;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="navbar">
+        <div class="nav-container">
+            <h2 class="logo">Entrance Exam Preparation System</h2>
+
+            <nav class="nav-links">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="students.html">Students</a>
+                <a href="subjects.html" class="active-page">Subjects</a>
+                <a href="materials.html">Materials</a>
+                <a href="questions.html">Past Exams</a>
+                <a href="examinations.html">Examinations</a>
+                <a href="results.html">Results</a>
+                <a href="../index.html">Website</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="dashboard-layout">
+
+        <aside class="sidebar">
+            <h2>Admin Panel</h2>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="students.html">Manage Students</a>
+            <a href="subjects.html" class="active-page">Manage Subjects</a>
+            <a href="materials.html">Manage Materials</a>
+            <a href="questions.html">Upload Past Exams</a>
+            <a href="examinations.html">Manage Examinations</a>
+            <a href="results.html">View Results</a>
+        </aside>
+
+        <main class="dashboard-content">
+
+            <h1>Manage Subjects</h1>
+            <p>Manage Natural Science and Social Science courses separately.</p>
+
+            <section class="wide-card">
+
+                <form id="subjectForm">
+
+                    <div class="grid-3">
+
+                        <div class="form-group">
+                            <label>Subject Name</label>
+                            <input
+                                type="text"
+                                id="subName"
+                                placeholder="Course name"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label>Academic Stream</label>
+                            <select id="subStream" required>
+                                <option value="Natural Science">Natural Science</option>
+                                <option value="Social Science">Social Science</option>
+                                <option value="Both">Both (Common)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Description</label>
+                            <input
+                                type="text"
+                                id="subDesc"
+                                placeholder="Description"
+                            >
+                        </div>
+
+                    </div>
+
+                    <button type="submit" class="btn-save">Add Subject</button>
+
+                    <button
+                        type="button"
+                        id="restoreBtn"
+                        class="btn-restore"
+                    >
+                        + Restore All 11 Courses
+                    </button>
+
+                </form>
+
+            </section>
+
+            <section class="wide-card">
+
+                <div class="stream-hdr nat-hdr">
+                    Natural Science Subjects
+                </div>
+
+                <table style="width:100%; border-collapse:collapse;">
+
+                    <thead>
+                        <tr style="background:#162B4D; color:white; text-align:left;">
+                            <th style="padding:10px;">No.</th>
+                            <th style="padding:10px;">Subject Name</th>
+                            <th style="padding:10px;">Stream</th>
+                            <th style="padding:10px;">Description</th>
+                            <th style="padding:10px;">Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="naturalSubBody"></tbody>
+
+                </table>
+
+            </section>
+
+            <section class="wide-card">
+
+                <div class="stream-hdr soc-hdr">
+                    Social Science Subjects
+                </div>
+
+                <table style="width:100%; border-collapse:collapse;">
+
+                    <thead>
+                        <tr style="background:#162B4D; color:white; text-align:left;">
+                            <th style="padding:10px;">No.</th>
+                            <th style="padding:10px;">Subject Name</th>
+                            <th style="padding:10px;">Stream</th>
+                            <th style="padding:10px;">Description</th>
+                            <th style="padding:10px;">Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="socialSubBody"></tbody>
+
+                </table>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script>
+
+        function getSubjects() {
+            try {
+                const data = JSON.parse(localStorage.getItem("subjects"));
+                return Array.isArray(data) ? data : [];
+            } catch (error) {
+                console.error("Error loading subjects:", error);
+                return [];
+            }
+        }
+
+        function saveSubjects(list) {
+            localStorage.setItem("subjects", JSON.stringify(list));
+        }
+
+        function restoreCourses() {
+
+            const defaults = [
+                {
+                    name: "Maths for Natural Science",
+                    stream: "Natural Science",
+                    description: "Natural Science Mathematics"
+                },
+                {
+                    name: "Maths for Social Science",
+                    stream: "Social Science",
+                    description: "Social Science Mathematics"
+                },
+                {
+                    name: "Aptitude (SAT) for Natural Science",
+                    stream: "Natural Science",
+                    description: "Natural Science Aptitude"
+                },
+                {
+                    name: "Aptitude (SAT) for Social Science",
+                    stream: "Social Science",
+                    description: "Social Science Aptitude"
+                },
+                {
+                    name: "English",
+                    stream: "Both",
+                    description: "Common English Course"
+                },
+                {
+                    name: "Physics",
+                    stream: "Natural Science",
+                    description: "Grade 12 Physics"
+                },
+                {
+                    name: "Chemistry",
+                    stream: "Natural Science",
+                    description: "Grade 12 Chemistry"
+                },
+                {
+                    name: "Biology",
+                    stream: "Natural Science",
+                    description: "Grade 12 Biology"
+                },
+                {
+                    name: "History",
+                    stream: "Social Science",
+                    description: "Grade 12 History"
+                },
+                {
+                    name: "Geography",
+                    stream: "Social Science",
+                    description: "Grade 12 Geography"
+                },
+                {
+                    name: "Economics",
+                    stream: "Social Science",
+                    description: "Grade 12 Economics"
+                }
+            ];
+
+            let list = getSubjects();
+
+            defaults.forEach((course, index) => {
+
+                const exists = list.some(subject =>
+                    (subject.name || "").trim().toLowerCase() ===
+                    course.name.toLowerCase()
+                );
+
+                if (!exists) {
+                    list.push({
+                        id: "sub_" + Date.now() + "_" + index + "_" +
+                            Math.random().toString(36).slice(2, 6),
+                        ...course
+                    });
+                }
+
+            });
+
+            saveSubjects(list);
+            render();
+        }
+
+        document.getElementById("restoreBtn").addEventListener("click", function() {
+            restoreCourses();
+        });
+
+        function fillTable(list, tbody, tableType) {
+
+            tbody.innerHTML = "";
+
+            if (list.length === 0) {
+
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" style="padding:12px; text-align:center;">
+                            No subjects in this stream.
+                        </td>
+                    </tr>
+                `;
+
+                return;
+            }
+
+            list.forEach((subject, index) => {
+
+                const row = document.createElement("tr");
+                row.style.borderBottom = "1px solid #ddd";
+
+                const numberCell = document.createElement("td");
+                numberCell.style.padding = "10px";
+                numberCell.textContent = index + 1;
+
+                const nameCell = document.createElement("td");
+                nameCell.style.padding = "10px";
+
+                const boldName = document.createElement("b");
+                boldName.textContent = subject.name || "";
+                nameCell.appendChild(boldName);
+
+                const streamCell = document.createElement("td");
+                streamCell.style.padding = "10px";
+                streamCell.textContent = tableType;
+
+                const descriptionCell = document.createElement("td");
+                descriptionCell.style.padding = "10px";
+                descriptionCell.textContent = subject.description || "";
+
+                const actionCell = document.createElement("td");
+                actionCell.style.padding = "10px";
+
+                const deleteButton = document.createElement("button");
+                deleteButton.className = "btn-del";
+                deleteButton.textContent = "Delete";
+
+                deleteButton.addEventListener("click", function() {
+                    del(subject.id, tableType);
+                });
+
+                actionCell.appendChild(deleteButton);
+
+                row.appendChild(numberCell);
+                row.appendChild(nameCell);
+                row.appendChild(streamCell);
+                row.appendChild(descriptionCell);
+                row.appendChild(actionCell);
+
+                tbody.appendChild(row);
+
+            });
+
+        }
+
+        function render() {
+
+            const list = getSubjects();
+
+            const natList = [];
+            const socList = [];
+
+            list.forEach(subject => {
+
+                const stream = (subject.stream || "Both").trim().toLowerCase();
+
+                if (stream === "natural science") {
+                    natList.push(subject);
+                } else if (stream === "social science") {
+                    socList.push(subject);
+                } else {
+                    natList.push(subject);
+                    socList.push(subject);
+                }
+
+            });
+
+            fillTable(
+                natList,
+                document.getElementById("naturalSubBody"),
+                "Natural Science"
+            );
+
+            fillTable(
+                socList,
+                document.getElementById("socialSubBody"),
+                "Social Science"
+            );
+
+        }
+
+        document.getElementById("subjectForm").addEventListener("submit", function(e) {
+
+            e.preventDefault();
+
+            const name = document.getElementById("subName").value.trim();
+            const stream = document.getElementById("subStream").value;
+            const description = document.getElementById("subDesc").value.trim();
+
+            if (!name) return;
+
+            const list = getSubjects();
+
+            const exists = list.some(subject =>
+                (subject.name || "").trim().toLowerCase() === name.toLowerCase()
+            );
+
+            if (exists) return;
+
+            list.push({
+                id: "sub_" + Date.now() + "_" +
+                    Math.random().toString(36).slice(2, 6),
+                name: name,
+                stream: stream,
+                description: description
+            });
+
+            try {
+
+                saveSubjects(list);
+                this.reset();
+                render();
+
+            } catch (error) {
+                console.error("Error saving subject:", error);
+            }
+
+        });
+
+        // Direct delete without confirmation popup
+        function del(id, tableStream) {
+
+            let list = getSubjects();
+
+            list = list.map(subject => {
+
+                if (String(subject.id) !== String(id)) {
+                    return subject;
+                }
+
+                const currentStream = (subject.stream || "Both")
+                    .trim()
+                    .toLowerCase();
+
+                if (currentStream === "both") {
+
+                    return {
+                        ...subject,
+                        stream: tableStream === "Natural Science"
+                            ? "Social Science"
+                            : "Natural Science"
+                    };
+
+                }
+
+                return null;
+
+            }).filter(Boolean);
+
+            try {
+
+                saveSubjects(list);
+                render();
+
+            } catch (error) {
+                console.error("Error deleting subject:", error);
+            }
+
+        }
+
+        if (getSubjects().length === 0) {
+            restoreCourses();
+        } else {
+            render();
+        }
+
+    </script>
+
+</body>
+</html>

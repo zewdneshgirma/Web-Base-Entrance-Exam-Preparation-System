@@ -1,0 +1,510 @@
+﻿```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Login - Entrance Exam Preparation System</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+            background: linear-gradient(135deg, #162B4D, #2563EB);
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 480px;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            text-align: center;
+            color: #162B4D;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            color: #162B4D;
+            font-weight: bold;
+            margin-bottom: 9px;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 17px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        input:focus {
+            border-color: #2563EB;
+            box-shadow: none;
+        }
+
+        /* Password and email error appearance */
+        input.input-error,
+        input.input-error:focus {
+            border: 2px solid #dc2626 !important;
+            background-color: #fff1f1 !important;
+            box-shadow: 0 0 0 10px rgba(37, 99, 235, 0.10) !important;
+            border-radius: 18px !important;
+            outline: none !important;
+            caret-color: black !important;
+            cursor: text !important;
+        }
+
+        .field-error-msg {
+            display: none;
+            color: #dc2626;
+            font-size: 18px;
+            margin-top: 12px;
+            line-height: 1.4;
+        }
+
+        .remember-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin: 5px 0 25px;
+        }
+
+        .remember-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: normal;
+            margin: 0;
+            color: #444;
+        }
+
+        .remember-label input {
+            width: auto;
+            padding: 0;
+            box-shadow: none;
+        }
+
+        a {
+            color: #2563EB;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: #2563EB;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .login-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 25px;
+            color: #555;
+        }
+
+        .home-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        #forgotPanel {
+            display: none;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+        }
+
+        #forgotPanel h3 {
+            color: #162B4D;
+            margin-bottom: 15px;
+        }
+
+        .reset-message {
+            margin-top: 12px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 500px) {
+            .login-container {
+                padding: 25px 20px;
+            }
+
+            .remember-row {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <h1>Student Login</h1>
+    <p class="subtitle">Login to your Student Account</p>
+
+    <form id="loginForm">
+
+        <div class="form-group">
+            <label for="email">Email Address</label>
+
+            <input
+                type="email"
+                id="email"
+                placeholder="Enter your email"
+                required
+            >
+
+            <p id="emailError" class="field-error-msg"></p>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter your password"
+                required
+            >
+
+            <p id="passwordError" class="field-error-msg"></p>
+        </div>
+
+        <div class="remember-row">
+
+            <label class="remember-label">
+                <input type="checkbox" id="rememberMe">
+                Remember Me
+            </label>
+
+            <a href="#" id="forgotLink">Forgot Password?</a>
+
+        </div>
+
+        <button type="submit" class="login-btn">Login</button>
+
+    </form>
+
+    <div id="forgotPanel">
+
+        <h3>Reset Your Password</h3>
+
+        <form id="resetForm">
+
+            <div class="form-group">
+                <label for="resetEmail">Registered Email</label>
+                <input type="email" id="resetEmail"
+                    placeholder="Enter registered email" required>
+            </div>
+
+            <div class="form-group">
+                <label for="resetPhone">Phone Number</label>
+                <input type="tel" id="resetPhone"
+                    placeholder="2519XXXXXXXX or 2517XXXXXXXX"
+                    pattern="251[79][0-9]{8}"
+                    minlength="12" maxlength="12"
+                    inputmode="numeric" required>
+            </div>
+
+            <div class="form-group">
+                <label for="newPassword">New Password</label>
+                <input type="password" id="newPassword"
+                    placeholder="Enter new password" required>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmNewPassword">Confirm New Password</label>
+                <input type="password" id="confirmNewPassword"
+                    placeholder="Confirm new password" required>
+            </div>
+
+            <button type="submit" class="login-btn">
+                Reset Password
+            </button>
+
+            <p id="resetMessage" class="reset-message"></p>
+
+        </form>
+    </div>
+
+    <p class="register-link">
+        Don't have an account?
+        <a href="register.html">Register Here</a>
+    </p>
+
+    <a href="index.html" class="home-link">
+        ← Return to Main Website
+    </a>
+
+</div>
+
+<script>
+    const loginForm = document.getElementById("loginForm");
+
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+
+    const emailError = document.getElementById("emailError");
+    const passwordError = document.getElementById("passwordError");
+
+    const rememberMe = document.getElementById("rememberMe");
+
+    function getStudents() {
+        try {
+            return JSON.parse(
+                localStorage.getItem("registeredStudents")
+            ) || [];
+        } catch (error) {
+            return [];
+        }
+    }
+
+    function clearErrors() {
+        emailInput.classList.remove("input-error");
+        passwordInput.classList.remove("input-error");
+
+        emailError.textContent = "";
+        passwordError.textContent = "";
+
+        emailError.style.display = "none";
+        passwordError.style.display = "none";
+    }
+
+    // Load remembered email
+    window.addEventListener("DOMContentLoaded", function () {
+        const savedEmail =
+            localStorage.getItem("rememberedStudentEmail");
+
+        if (savedEmail) {
+            emailInput.value = savedEmail;
+            rememberMe.checked = true;
+        }
+    });
+
+    // Student login
+    loginForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        clearErrors();
+
+        const email = emailInput.value.trim().toLowerCase();
+        const password = passwordInput.value;
+
+        const students = getStudents();
+
+        if (email === "admin@gmail.com") {
+            emailInput.classList.add("input-error");
+
+            emailError.textContent =
+                "Administrator cannot login here.";
+
+            emailError.style.display = "block";
+            return;
+        }
+
+        const student = students.find(function (item) {
+            return item.email &&
+                item.email.toLowerCase() === email;
+        });
+
+        // Incorrect email
+        if (!student) {
+            emailInput.classList.add("input-error");
+            passwordInput.classList.add("input-error");
+
+            passwordError.textContent =
+                "Incorrect email and password.";
+
+            passwordError.style.display = "block";
+            passwordInput.focus();
+            return;
+        }
+
+        // Incorrect password
+        if (student.password !== password) {
+            passwordInput.classList.add("input-error");
+
+            passwordError.textContent =
+                "Incorrect password. Please try again.";
+
+            passwordError.style.display = "block";
+
+            // Keep the typing cursor visible
+            passwordInput.focus();
+            return;
+        }
+
+        // Remember email only
+        if (rememberMe.checked) {
+            localStorage.setItem(
+                "rememberedStudentEmail",
+                email
+            );
+        } else {
+            localStorage.removeItem("rememberedStudentEmail");
+        }
+
+        // Save current student
+        const currentStudent = {
+            fullName: student.fullName || student.name || "Student",
+            email: student.email,
+            phone: student.phone || "",
+            stream: student.stream || "Not specified"
+        };
+
+        localStorage.setItem(
+            "currentStudent",
+            JSON.stringify(currentStudent)
+        );
+
+        window.location.href = "dashboard.html";
+    });
+
+    // Clear email error while typing
+    emailInput.addEventListener("input", function () {
+        emailInput.classList.remove("input-error");
+        emailError.textContent = "";
+        emailError.style.display = "none";
+    });
+
+    // Clear password error while typing
+    passwordInput.addEventListener("input", function () {
+        passwordInput.classList.remove("input-error");
+        passwordError.textContent = "";
+        passwordError.style.display = "none";
+    });
+
+    // Show Forgot Password
+    document.getElementById("forgotLink")
+        .addEventListener("click", function (event) {
+            event.preventDefault();
+
+            const panel = document.getElementById("forgotPanel");
+
+            panel.style.display =
+                panel.style.display === "block" ? "none" : "block";
+
+            document.getElementById("resetEmail").value =
+                emailInput.value.trim();
+        });
+
+    // Reset password
+    document.getElementById("resetForm")
+        .addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const resetEmail =
+                document.getElementById("resetEmail")
+                    .value.trim().toLowerCase();
+
+            const resetPhone =
+                document.getElementById("resetPhone").value.trim();
+
+            const newPassword =
+                document.getElementById("newPassword").value;
+
+            const confirmPassword =
+                document.getElementById("confirmNewPassword").value;
+
+            const resetMessage =
+                document.getElementById("resetMessage");
+
+            resetMessage.style.color = "#dc2626";
+
+            if (!/^251[79][0-9]{8}$/.test(resetPhone)) {
+                resetMessage.textContent =
+                    "Please enter a valid 12-digit phone number.";
+                return;
+            }
+
+            if (newPassword.length < 6) {
+                resetMessage.textContent =
+                    "Password must contain at least 6 characters.";
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+                resetMessage.textContent =
+                    "New passwords do not match.";
+                return;
+            }
+
+            const students = getStudents();
+
+            const studentIndex = students.findIndex(function (item) {
+                return item.email &&
+                    item.email.toLowerCase() === resetEmail &&
+                    item.phone === resetPhone;
+            });
+
+            if (studentIndex === -1) {
+                resetMessage.textContent =
+                    "Email or phone number is incorrect.";
+                return;
+            }
+
+            students[studentIndex].password = newPassword;
+
+            localStorage.setItem(
+                "registeredStudents",
+                JSON.stringify(students)
+            );
+
+            resetMessage.style.color = "#16a34a";
+
+            resetMessage.textContent =
+                "Password reset successfully. You can now login.";
+
+            document.getElementById("resetForm").reset();
+        });
+</script>
+
+</body>
+</html>
+```

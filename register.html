@@ -1,0 +1,353 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Registration - Entrance Exam Preparation System</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="navbar">
+        <div class="nav-container">
+
+            <h2 class="logo">
+                Entrance Exam Preparation System
+            </h2>
+
+            <nav class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="login.html">Login</a>
+                <a href="register.html" class="active-page">Register</a>
+            </nav>
+
+        </div>
+    </header>
+
+    <!-- Registration Section -->
+    <section class="form-container">
+
+        <div class="form-box">
+
+            <h1>Student Registration</h1>
+
+            <p>
+                Create your account to start preparing for entrance examinations.
+            </p>
+
+            <form id="registerForm">
+
+                <!-- Full Name -->
+                <div class="form-group">
+                    <label for="fullName">Full Name</label>
+
+                    <input
+                        type="text"
+                        id="fullName"
+                        placeholder="Enter your full name"
+                        required
+                        minlength="3"
+                    >
+                </div>
+
+                <!-- Email -->
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        placeholder="Enter your email address"
+                        required
+                    >
+                </div>
+
+                <!-- Phone Number -->
+                <div class="form-group">
+
+                    <label for="phone">Phone Number</label>
+
+                    <input
+                        type="tel"
+                        id="phone"
+                        placeholder="Phone Number"
+                        required
+                        minlength="12"
+                        maxlength="12"
+                        pattern="251[79][0-9]{8}"
+                        inputmode="numeric"
+                        title="Enter a valid 12-digit Ethio Telecom (2519...) or Safaricom (2517...) number."
+                    >
+
+                </div>
+
+                <!-- Stream -->
+                <div class="form-group">
+
+                    <label for="stream">Select Your Stream</label>
+
+                    <select id="stream" required>
+
+                        <option value="">-- Select Stream --</option>
+
+                        <option value="Natural Science">
+                            Natural Science
+                        </option>
+
+                        <option value="Social Science">
+                            Social Science
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <!-- Password -->
+                <div class="form-group">
+
+                    <label for="password">Password</label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="Create a password"
+                        required
+                        minlength="6"
+                    >
+
+                </div>
+
+                <!-- Confirm Password -->
+                <div class="form-group">
+
+                    <label for="confirmPassword">Confirm Password</label>
+
+                    <input
+                        type="password"
+                        id="confirmPassword"
+                        placeholder="Confirm your password"
+                        required
+                        minlength="6"
+                    >
+
+                </div>
+
+                <!-- Error / Success Message -->
+                <p id="message" style="margin-bottom: 15px;"></p>
+
+                <!-- Register Button -->
+                <button type="submit" class="btn-primary">
+                    Create Account
+                </button>
+
+            </form>
+
+            <p style="margin-top: 20px;">
+
+                Already have an account?
+
+                <a href="login.html">
+                    Login Here
+                </a>
+
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+
+        <p>
+            &copy; 2026 Entrance Exam Preparation System.
+            All Rights Reserved.
+        </p>
+
+    </footer>
+
+    <!-- Registration JavaScript -->
+    <script>
+
+        // Get Registration Form
+        const registerForm =
+            document.getElementById("registerForm");
+
+        // Handle Form Submission
+        registerForm.addEventListener("submit", function(event) {
+
+            event.preventDefault();
+
+            // Get input values
+            const fullName =
+                document.getElementById("fullName").value.trim();
+
+            const email =
+                document.getElementById("email").value.trim().toLowerCase();
+
+            const phone =
+                document.getElementById("phone").value.trim();
+
+            const stream =
+                document.getElementById("stream").value;
+
+            const password =
+                document.getElementById("password").value;
+
+            const confirmPassword =
+                document.getElementById("confirmPassword").value;
+
+            const message =
+                document.getElementById("message");
+
+            message.textContent = "";
+            message.style.color = "red";
+
+
+            // Validate Phone Number
+            const phonePattern = /^251[79][0-9]{8}$/;
+
+            if (!phonePattern.test(phone)) {
+
+                message.textContent =
+                    "Invalid phone number. Use 2519 or 2517 followed by 8 digits.";
+
+                return;
+
+            }
+
+
+            // Check Password Matching
+            if (password !== confirmPassword) {
+
+                message.textContent =
+                    "Passwords do not match.";
+
+                return;
+
+            }
+
+
+            // Read Existing Registered Students
+            let registeredStudents = [];
+
+            try {
+
+                registeredStudents = JSON.parse(
+                    localStorage.getItem("registeredStudents")
+                ) || [];
+
+                if (!Array.isArray(registeredStudents)) {
+
+                    registeredStudents = [];
+
+                }
+
+            } catch (error) {
+
+                message.textContent =
+                    "Unable to read registration data.";
+
+                return;
+
+            }
+
+
+            // Check Duplicate Email
+            const existingStudent = registeredStudents.find(
+                function(student) {
+
+                    return (
+                        student.email &&
+                        student.email.trim().toLowerCase() === email
+                    );
+
+                }
+            );
+
+            if (existingStudent) {
+
+                message.textContent =
+                    "This email is already registered.";
+
+                return;
+
+            }
+
+
+            // Create New Student
+            const newStudent = {
+
+                id: Date.now(),
+
+                fullName: fullName,
+
+                email: email,
+
+                phone: phone,
+
+                stream: stream,
+
+                password: password,
+
+                registrationDate: new Date().toLocaleString()
+
+            };
+
+
+            // Add Student to Array
+            registeredStudents.push(newStudent);
+
+
+            // Save Registered Students
+            try {
+
+                localStorage.setItem(
+                    "registeredStudents",
+                    JSON.stringify(registeredStudents)
+                );
+
+            } catch (error) {
+
+                message.textContent =
+                    "Unable to save your account. Please try again.";
+
+                return;
+
+            }
+
+
+            // Show Success Message
+            message.style.color = "green";
+
+            message.textContent =
+                "Registration successful! Redirecting to Login...";
+
+
+            // Reset Form
+            registerForm.reset();
+
+
+            // Redirect to Login Page
+            setTimeout(function() {
+
+                window.location.href = "login.html";
+
+            }, 1500);
+
+        });
+
+    </script>
+
+    <!-- Navigation Script -->
+    <script src="js/navigation.js"></script>
+
+</body>
+</html>
+```

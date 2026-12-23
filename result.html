@@ -1,0 +1,381 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Examination Result - Entrance Exam Preparation System</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .result-container {
+            max-width: 750px;
+            margin: 45px auto;
+            padding: 20px;
+        }
+
+        .result-card {
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .result-card h1 {
+            color: #162B4D;
+            margin-bottom: 20px;
+        }
+
+        .result-score {
+            font-size: 48px;
+            font-weight: bold;
+            color: #2563EB;
+            margin: 20px 0;
+        }
+
+        .result-details {
+            text-align: left;
+            margin: 25px 0;
+            background: #F5F7FA;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .result-details p {
+            margin: 12px 0;
+            font-size: 16px;
+        }
+
+        .passed {
+            color: #15803D;
+            font-weight: bold;
+            font-size: 22px;
+        }
+
+        .failed {
+            color: #DC2626;
+            font-weight: bold;
+            font-size: 22px;
+        }
+
+        .result-buttons {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .result-buttons a,
+        .result-buttons button {
+            display: inline-block;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 7px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .dashboard-button {
+            background: #2563EB;
+            color: white;
+        }
+
+        .history-button {
+            background: #162B4D;
+            color: white;
+        }
+
+        .print-button {
+            background: #E8F0FE;
+            color: #162B4D;
+        }
+
+        .no-result {
+            background: #E8F0FE;
+            padding: 25px;
+            border-radius: 8px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="navbar">
+        <div class="nav-container">
+
+            <div class="logo">
+                Entrance Exam Preparation System
+            </div>
+
+            <nav class="nav-links">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="subject.html">Subjects</a>
+                <a href="material.html">Materials</a>
+                <a href="Past-Exam.html">Past Exams</a>
+                <a href="Examination.html">Examinations</a>
+                <a href="history.html">History</a>
+                <a href="#" onclick="logoutStudent()">Logout</a>
+            </nav>
+
+        </div>
+    </header>
+
+
+    <!-- Result Section -->
+    <main class="result-container">
+
+        <div id="resultContent" class="result-card">
+
+            <h1>Examination Result</h1>
+
+            <div id="resultDetails"></div>
+
+        </div>
+
+    </main>
+
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>
+            &copy; 2026 Entrance Exam Preparation System.
+            All Rights Reserved.
+        </p>
+    </footer>
+
+
+    <!-- Result JavaScript -->
+    <script>
+
+        // Get saved result information
+        const score = Number(
+            localStorage.getItem("examScore") || 0
+        );
+
+        const total = Number(
+            localStorage.getItem("totalQuestions") || 0
+        );
+
+        const answered = Number(
+            localStorage.getItem("answeredQuestions") || 0
+        );
+
+        const percentage = Number(
+            localStorage.getItem("examPercentage") || 0
+        );
+
+        const passMark = Number(
+            localStorage.getItem("examPassMark") || 50
+        );
+
+        const examTitle =
+            localStorage.getItem("examTitle") || "Examination";
+
+        const examSubject =
+            localStorage.getItem("examSubject") || "Not specified";
+
+        const attemptId =
+            localStorage.getItem("examAttemptId");
+
+
+        // Get current student
+        let student = null;
+
+        try {
+
+            student = JSON.parse(
+                localStorage.getItem("currentStudent") || "null"
+            );
+
+        } catch (error) {
+
+            student = null;
+
+        }
+
+
+        // Result display area
+        const resultDetails =
+            document.getElementById("resultDetails");
+
+
+        // Check whether a result exists
+        let attempt = null;
+
+        try {
+
+            const history = JSON.parse(
+                localStorage.getItem("examHistory") || "[]"
+            );
+
+            if (Array.isArray(history) && attemptId) {
+
+                attempt = history.find(function(item) {
+
+                    return String(item.id) === String(attemptId);
+
+                });
+
+            }
+
+        } catch (error) {
+
+            attempt = null;
+
+        }
+
+
+        // Display result
+        if (!attempt || total <= 0) {
+
+            resultDetails.innerHTML = `
+                <div class="no-result">
+                    <h3>No Examination Result Found</h3>
+                    <p>
+                        Please complete an examination first
+                        to view your result.
+                    </p>
+                    <div class="result-buttons">
+                        <a href="Examination.html" class="dashboard-button">
+                            Go to Examinations
+                        </a>
+                        <a href="dashboard.html" class="history-button">
+                            Dashboard
+                        </a>
+                    </div>
+                </div>
+            `;
+
+        } else {
+
+            const status = attempt.status || "Failed";
+
+            const statusClass =
+                status === "Passed" ? "passed" : "failed";
+
+
+            resultDetails.innerHTML = `
+
+                <h2>${escapeHTML(examTitle)}</h2>
+
+                <div class="result-score">
+                    ${score} / ${total}
+                </div>
+
+                <div class="result-details">
+
+                    <p>
+                        <strong>Student Name:</strong>
+                        ${escapeHTML(student ? (student.fullName || student.name || "Student") : "Student")}
+                    </p>
+
+                    <p>
+                        <strong>Student Email:</strong>
+                        ${escapeHTML(student ? (student.email || "Not available") : "Not available")}
+                    </p>
+
+                    <p>
+                        <strong>Subject:</strong>
+                        ${escapeHTML(examSubject)}
+                    </p>
+
+                    <p>
+                        <strong>Total Questions:</strong>
+                        ${total}
+                    </p>
+
+                    <p>
+                        <strong>Answered Questions:</strong>
+                        ${answered}
+                    </p>
+
+                    <p>
+                        <strong>Correct Answers:</strong>
+                        ${score}
+                    </p>
+
+                    <p>
+                        <strong>Incorrect or Unanswered:</strong>
+                        ${total - score}
+                    </p>
+
+                    <p>
+                        <strong>Percentage:</strong>
+                        ${percentage.toFixed(2)}%
+                    </p>
+
+                    <p>
+                        <strong>Required Pass Mark:</strong>
+                        ${passMark}%
+                    </p>
+
+                    <p>
+                        <strong>Examination Date:</strong>
+                        ${escapeHTML(attempt.date || "Not available")}
+                    </p>
+
+                </div>
+
+                <p class="${statusClass}">
+                    ${escapeHTML(status)}
+                </p>
+
+                <div class="result-buttons">
+
+                    <a href="dashboard.html" class="dashboard-button">
+                        Dashboard
+                    </a>
+
+                    <a href="history.html" class="history-button">
+                        View History
+                    </a>
+
+                    <button
+                        type="button"
+                        class="print-button"
+                        onclick="window.print()">
+                        Print Result
+                    </button>
+
+                </div>
+
+            `;
+
+        }
+
+
+        // Prevent HTML injection when displaying text
+        function escapeHTML(value) {
+
+            return String(value).replace(/[&<>"']/g, function(character) {
+
+                const entities = {
+                    "&": "&amp;",
+                    "<": "&lt;",
+                    ">": "&gt;",
+                    '"': "&quot;",
+                    "'": "&#39;"
+                };
+
+                return entities[character];
+
+            });
+
+        }
+
+    </script>
+
+
+    <!-- Navigation Script -->
+    <script src="js/navigation.js"></script>
+
+</body>
+</html>

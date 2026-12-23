@@ -1,0 +1,403 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Exam History - Entrance Exam Preparation System</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .history-container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .history-container h1 {
+            color: #162B4D;
+            margin-bottom: 10px;
+        }
+
+        .history-header {
+            margin-bottom: 25px;
+        }
+
+        .history-table-wrapper {
+            overflow-x: auto;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #E5E7EB;
+        }
+
+        th {
+            background: #162B4D;
+            color: white;
+        }
+
+        tr:hover {
+            background: #F5F7FA;
+        }
+
+        .passed {
+            color: #15803D;
+            font-weight: bold;
+        }
+
+        .failed {
+            color: #DC2626;
+            font-weight: bold;
+        }
+
+        .empty-message {
+            background: #E8F0FE;
+            padding: 25px;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .clear-button {
+            background: #DC2626;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .clear-button:hover {
+            background: #991B1B;
+        }
+
+        .clear-button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="navbar">
+        <div class="nav-container">
+
+            <div class="logo">
+                Entrance Exam Preparation System
+            </div>
+
+            <nav class="nav-links">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="subject.html">Subjects</a>
+                <a href="material.html">Materials</a>
+                <a href="Past-Exam.html">Past Exams</a>
+                <a href="Examination.html">Examinations</a>
+                <a href="history.html">History</a>
+                <a href="#" onclick="logoutStudent()">Logout</a>
+            </nav>
+
+        </div>
+    </header>
+
+
+    <!-- Examination History -->
+    <main class="history-container">
+
+        <div class="history-header">
+
+            <h1>My Examination History</h1>
+
+            <p>
+                View your previous examination attempts,
+                scores, percentages, and results.
+            </p>
+
+        </div>
+
+
+        <button
+            type="button"
+            class="clear-button"
+            id="clearHistoryButton"
+            onclick="clearMyHistory()">
+            Clear My History
+        </button>
+
+
+        <div class="history-table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Exam Title</th>
+                        <th>Subject</th>
+                        <th>Score</th>
+                        <th>Percentage</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody id="historyTableBody">
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <div id="emptyMessage" class="empty-message" style="display:none;">
+
+            <h3>No Examination History Found</h3>
+
+            <p>
+                You have not completed any examinations yet.
+                Start an examination to see your results here.
+            </p>
+
+        </div>
+
+    </main>
+
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>
+            &copy; 2026 Entrance Exam Preparation System.
+            All Rights Reserved.
+        </p>
+    </footer>
+
+
+    <!-- History JavaScript -->
+    <script>
+
+        // Get current student
+        function getCurrentStudentInfo() {
+
+            try {
+                return JSON.parse(
+                    localStorage.getItem("currentStudent") || "null"
+                );
+            } catch (error) {
+                return null;
+            }
+
+        }
+
+
+        // Get examination history
+        function getExamHistory() {
+
+            try {
+
+                const history = JSON.parse(
+                    localStorage.getItem("examHistory") || "[]"
+                );
+
+                return Array.isArray(history) ? history : [];
+
+            } catch (error) {
+
+                return [];
+
+            }
+
+        }
+
+
+        // Display current student's history
+        function displayHistory() {
+
+            const student = getCurrentStudentInfo();
+
+            const tableBody =
+                document.getElementById("historyTableBody");
+
+            const emptyMessage =
+                document.getElementById("emptyMessage");
+
+            const clearButton =
+                document.getElementById("clearHistoryButton");
+
+            tableBody.innerHTML = "";
+
+
+            if (!student || !student.email) {
+
+                emptyMessage.style.display = "block";
+
+                emptyMessage.textContent =
+                    "Student email is not available. Please login again.";
+
+                clearButton.disabled = true;
+
+                return;
+
+            }
+
+
+            const allHistory = getExamHistory();
+
+
+            // Filter history by current student's email
+            const myHistory = allHistory.filter(function(attempt) {
+
+                return (
+                    (attempt.studentEmail || "").toLowerCase() ===
+                    student.email.toLowerCase()
+                );
+
+            });
+
+
+            if (myHistory.length === 0) {
+
+                emptyMessage.style.display = "block";
+
+                clearButton.disabled = true;
+
+                return;
+
+            }
+
+
+            emptyMessage.style.display = "none";
+
+            clearButton.disabled = false;
+
+
+            // Display latest attempts first
+            myHistory.reverse().forEach(function(attempt, index) {
+
+                const row = document.createElement("tr");
+
+                const values = [
+
+                    index + 1,
+
+                    attempt.title || "Untitled Exam",
+
+                    attempt.subject || "Not specified",
+
+                    (attempt.score || 0) + " / " + (attempt.total || 0),
+
+                    (Number(attempt.percentage) || 0) + "%",
+
+                    attempt.status || "Not specified",
+
+                    attempt.date || "Unknown"
+
+                ];
+
+
+                values.forEach(function(value, cellIndex) {
+
+                    const cell = document.createElement("td");
+
+                    cell.textContent = value;
+
+                    if (cellIndex === 5) {
+
+                        if (value === "Passed") {
+                            cell.className = "passed";
+                        } else if (value === "Failed") {
+                            cell.className = "failed";
+                        }
+
+                    }
+
+                    row.appendChild(cell);
+
+                });
+
+
+                tableBody.appendChild(row);
+
+            });
+
+        }
+
+
+        // Clear only current student's history
+        function clearMyHistory() {
+
+            const student = getCurrentStudentInfo();
+
+            if (!student || !student.email) {
+                
+                return;
+            }
+
+
+            const confirmation = confirm(
+                "Are you sure you want to clear your examination history?"
+            );
+
+            if (!confirmation) {
+                return;
+            }
+
+
+            const allHistory = getExamHistory();
+
+
+            // Keep other students' records
+            const remainingHistory = allHistory.filter(function(attempt) {
+
+                return (
+                    (attempt.studentEmail || "").toLowerCase() !==
+                    student.email.toLowerCase()
+                );
+
+            });
+
+
+            localStorage.setItem(
+                "examHistory",
+                JSON.stringify(remainingHistory)
+            );
+
+
+            
+
+            displayHistory();
+
+        }
+
+
+        // Load history when page opens
+        displayHistory();
+
+    </script>
+
+
+    <!-- Student Authentication Script -->
+    <script src="js/auth.js"></script>
+
+    <!-- Navigation Script -->
+    <script src="js/navigation.js"></script>
+
+</body>
+</html>

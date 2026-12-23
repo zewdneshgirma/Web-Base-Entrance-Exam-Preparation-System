@@ -1,0 +1,224 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Past Examinations - Entrance Exam Preparation System</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .past-container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+        .filter-bar {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 15px;
+            margin: 25px 0;
+        }
+        @media (max-width: 600px) {
+            .filter-bar { grid-template-columns: 1fr; }
+        }
+        .filter-bar input, .filter-bar select {
+            padding: 12px;
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+        .exam-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 20px;
+        }
+        .past-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            border-top: 4px solid #162B4D;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .year-badge {
+            display: inline-block;
+            background: #DBEAFE;
+            color: #1E40AF;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .past-card h3 {
+            color: #162B4D;
+            margin-bottom: 10px;
+        }
+        .past-card p {
+            color: #475569;
+            font-size: 14px;
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+        .btn-open-exam {
+            background: #2563EB;
+            color: white;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 15px;
+            font-size: 15px;
+        }
+        .btn-open-exam:hover {
+            background: #162B4D;
+        }
+        .empty-box {
+            background: #E8F0FE;
+            padding: 25px;
+            border-radius: 8px;
+            text-align: center;
+            color: #162B4D;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="navbar">
+        <div class="nav-container">
+            <div class="logo">Entrance Exam Preparation System</div>
+            <nav class="nav-links">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="subject.html">Subjects</a>
+                <a href="material.html">Materials</a>
+                <a href="Past-Exam.html" class="active-page">Past Exams</a>
+                <a href="Examination.html">Examinations</a>
+                <a href="history.html">History</a>
+                <a href="#" onclick="logoutStudent()">Logout</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Section -->
+    <main class="past-container">
+        <h1>Past Entrance Examinations</h1>
+        <p>Browse and open past entrance examination booklets with answers and detailed explanations.</p>
+
+        <!-- Search & Year Filter -->
+        <div class="filter-bar">
+            <input type="text" id="searchInput" placeholder="Search by subject, title, or file name...">
+            <select id="yearFilter">
+                <option value="">All Years</option>
+                <option value="2017 E.C.">2017 E.C.</option>
+                <option value="2016 E.C.">2016 E.C.</option>
+                <option value="2015 E.C.">2015 E.C.</option>
+                <option value="2014 E.C.">2014 E.C.</option>
+                <option value="2013 E.C.">2013 E.C.</option>
+                <option value="2012 E.C.">2012 E.C.</option>
+            </select>
+        </div>
+
+        <!-- Past Exam Cards -->
+        <div id="pastExamList" class="exam-grid"></div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 Entrance Exam Preparation System. All Rights Reserved.</p>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        const pastExamList = document.getElementById("pastExamList");
+        const searchInput = document.getElementById("searchInput");
+        const yearFilter = document.getElementById("yearFilter");
+
+        function displayPastExams() {
+            const files = JSON.parse(localStorage.getItem("pastExamFiles")) || [];
+            const txt = searchInput.value.toLowerCase().trim();
+            const yr = yearFilter.value;
+
+            pastExamList.innerHTML = "";
+
+            const filtered = files.filter(f => {
+                const sub = (f.subject || "").toLowerCase();
+                const name = (f.fileName || "").toLowerCase();
+                const notes = (f.notes || "").toLowerCase();
+                return (sub.includes(txt) || name.includes(txt) || notes.includes(txt)) && (!yr || f.year === yr);
+            });
+
+            if (filtered.length === 0) {
+                pastExamList.innerHTML = `
+                    <div class="empty-box" style="grid-column: 1 / -1;">
+                        <h3>No Past Examinations Available</h3>
+                        <p>Past exam booklets uploaded by the administrator will appear here.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(f => {
+                const card = document.createElement("div");
+                card.className = "past-card";
+
+                card.innerHTML = `
+                    <div>
+                        <span class="year-badge">${f.year || "Past Exam"}</span>
+                        <h3>${f.subject}</h3>
+                        <p><strong>File:</strong> ${f.fileName}</p>
+                        <p><strong>Stream:</strong> ${f.stream || "All Streams"}</p>
+                        <p><strong>Details:</strong> ${f.notes || "Includes answers & explanations"}</p>
+                    </div>
+                    <button class="btn-open-exam" onclick="openExamFile(${f.id})">
+                        Open Past Exam
+                    </button>
+                `;
+                pastExamList.appendChild(card);
+            });
+        }
+
+        function openExamFile(id) {
+            const files = JSON.parse(localStorage.getItem("pastExamFiles")) || [];
+            const fileObj = files.find(f => f.id === id);
+
+            if (!fileObj || !fileObj.fileData) {
+                
+                return;
+            }
+
+            try {
+                const parts = fileObj.fileData.split(",");
+                const mime = parts[0].match(/:(.*?);/)[1];
+                const byteCharacters = atob(parts[1]);
+                const byteNumbers = new Uint8Array(byteCharacters.length);
+
+                for (let i = 0; i < byteCharacters.length; i++) {
+                    byteNumbers[i] = byteCharacters.charCodeAt(i);
+                }
+
+                const blob = new Blob([byteNumbers], { type: mime });
+                const blobUrl = URL.createObjectURL(blob);
+                window.open(blobUrl, "_blank");
+            } catch (error) {
+                
+                console.error(error);
+            }
+        }
+
+        searchInput.addEventListener("input", displayPastExams);
+        yearFilter.addEventListener("change", displayPastExams);
+
+        displayPastExams();
+    </script>
+
+    <!-- Student Auth & Navigation -->
+    <script src="js/auth.js"></script>
+    <script src="js/navigation.js"></script>
+</body>
+</html>

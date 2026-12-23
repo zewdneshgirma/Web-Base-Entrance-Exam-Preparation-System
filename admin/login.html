@@ -1,0 +1,275 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal | Entrance Exam Preparation System</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #0f172a 0%, #2563EB 100%);
+            padding: 20px;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 430px;
+            background: #ffffff;
+            padding: 40px 35px;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+            border-top: 6px solid #2563eb;
+        }
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .shield-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 56px;
+            height: 56px;
+            background: #eff6ff;
+            color:  #2563EB;
+            border-radius: 50%;
+            font-size: 26px;
+            margin-bottom: 14px;
+            border: 2px solid #dbeafe;
+        }
+
+        .header-section h2 {
+            color: #0f172a;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .header-section p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #334155;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px 15px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            color: #0f172a;
+            background: #f8fafc;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #2563eb;
+            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(37,99,235,0.12);
+        }
+
+        input.input-error {
+            border: 2px solid #dc2626 !important;
+            background-color: #fef2f2 !important;
+            box-shadow: 0 0 0 4px rgba(220,38,38,0.15) !important;
+        }
+
+        .field-error-msg {
+            display: none;
+            color: #dc2626;
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 6px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            margin-top: 10px;
+            background: #1e3a8a;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .btn-submit:hover {
+            background: #2563eb;
+        }
+
+        .footer-links {
+            margin-top: 25px;
+            padding-top: 18px;
+            border-top: 1px solid #e2e8f0;
+            text-align: center;
+        }
+
+        .footer-links a {
+            color: #2563eb;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <div class="header-section">
+            <div class="shield-badge">&#128274;</div>
+            <h2>Administrator Portal</h2>
+            <p>Entrance Exam Preparation System</p>
+        </div>
+
+        <form id="adminLoginForm">
+
+            <div class="form-group">
+                <label for="email">Admin Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="admin@gmail.com"
+                    required
+                >
+                <p id="emailError" class="field-error-msg"></p>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Security Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Enter admin password"
+                    required
+                >
+                <p id="passwordError" class="field-error-msg"></p>
+            </div>
+
+            <button type="submit" class="btn-submit">
+                Sign In to Dashboard
+            </button>
+
+        </form>
+
+        <div class="footer-links">
+            <a href="../index.html">&larr; Return to Main Website</a>
+        </div>
+
+    </div>
+
+    <script>
+        const emailInput = document.getElementById("email");
+        const passwordInput = document.getElementById("password");
+
+        const emailError = document.getElementById("emailError");
+        const passwordError = document.getElementById("passwordError");
+
+        // Clear validation errors
+        function clearErrors() {
+            emailInput.classList.remove("input-error");
+            passwordInput.classList.remove("input-error");
+
+            emailError.style.display = "none";
+            passwordError.style.display = "none";
+
+            emailError.textContent = "";
+            passwordError.textContent = "";
+        }
+
+        // Clear errors when user types
+        emailInput.addEventListener("input", clearErrors);
+        passwordInput.addEventListener("input", clearErrors);
+
+        // Admin login validation
+        document.getElementById("adminLoginForm").addEventListener("submit", function(e) {
+
+            e.preventDefault();
+
+            clearErrors();
+
+            const email = emailInput.value.trim().toLowerCase();
+            const password = passwordInput.value;
+
+            const isEmailWrong = email !== "admin@gmail.com";
+            const isPasswordWrong = password !== "admin123";
+
+            // Both email and password are incorrect
+            if (isEmailWrong && isPasswordWrong) {
+
+                emailInput.classList.add("input-error");
+                passwordInput.classList.add("input-error");
+
+                passwordError.textContent = "Incorrect email and password.";
+                passwordError.style.display = "block";
+
+                emailInput.focus();
+                return;
+            }
+
+            // Email is incorrect
+            if (isEmailWrong) {
+
+                emailInput.classList.add("input-error");
+
+                emailError.textContent = "Incorrect email address.";
+                emailError.style.display = "block";
+
+                emailInput.focus();
+                return;
+            }
+
+            // Password is incorrect
+            if (isPasswordWrong) {
+
+                passwordInput.classList.add("input-error");
+
+                passwordError.textContent = "Incorrect password.";
+                passwordError.style.display = "block";
+
+                passwordInput.focus();
+                return;
+            }
+
+            // Successful login
+            sessionStorage.setItem("adminLoggedIn", "true");
+            sessionStorage.setItem("adminVerified", "true");
+
+            localStorage.setItem("isAdminLoggedIn", "true");
+
+            // Redirect to admin dashboard
+            window.location.href = "dashboard.html";
+
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,789 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Materials - Admin</title>
+    <link rel="stylesheet" href="../style.css">
+
+    <style>
+        .navbar { background-color: #FFFFFF !important; border-bottom: 1px solid #E2E8F0; }
+        .navbar .logo, .navbar .nav-links a { color: #162B4D !important; }
+        .navbar .nav-links a.active-page { color: #2563EB !important; font-weight: bold; }
+
+        .wide-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .file-box {
+            border: 2px dashed #2563EB;
+            background: #F8FAFC;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .btn-save {
+            background: #162B4D;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-open {
+            background: #059669;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+
+        .btn-del {
+            background: #DC2626;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .stream-hdr {
+            padding: 12px 18px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .nat-hdr {
+            background: #EFF6FF;
+            color: #1E40AF;
+            border-left: 5px solid #2563EB;
+        }
+
+        .soc-hdr {
+            background: #FEF3C7;
+            color: #92400E;
+            border-left: 5px solid #D97706;
+        }
+
+        @media(max-width: 768px) {
+            .wide-card { overflow-x: auto; }
+            table { min-width: 750px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="nav-container">
+        <h2 class="logo">Entrance Exam Preparation System</h2>
+
+        <nav class="nav-links">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="students.html">Students</a>
+            <a href="subjects.html">Subjects</a>
+            <a href="materials.html" class="active-page">Materials</a>
+            <a href="questions.html">Past Exams</a>
+            <a href="examinations.html">Examinations</a>
+            <a href="results.html">Results</a>
+            <a href="../index.html">Website</a>
+        </nav>
+    </div>
+</header>
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+        <h2>Admin Panel</h2>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="students.html">Manage Students</a>
+        <a href="subjects.html">Manage Subjects</a>
+        <a href="materials.html" class="active-page">Manage Materials</a>
+        <a href="questions.html">Upload Past Exams</a>
+        <a href="examinations.html">Manage Examinations</a>
+        <a href="results.html">View Results</a>
+    </aside>
+
+    <main class="dashboard-content">
+
+        <h1>Manage Study Materials</h1>
+        <p>Upload and organize study materials by stream.</p>
+
+        <section class="wide-card">
+
+            <form id="materialForm">
+
+                <div class="grid-3">
+
+                    <div class="form-group">
+                        <label>Material Title</label>
+                        <input type="text" id="materialTitle" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Select Subject</label>
+                        <select id="materialSubject" required>
+                            <option value="">-- Select Subject --</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Academic Stream</label>
+                        <select id="materialStream" required>
+                            <option value="Natural Science">Natural Science</option>
+                            <option value="Social Science">Social Science</option>
+                            <option value="Both">Both (Natural & Social)</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="materialDescription" rows="2"></textarea>
+                </div>
+
+                <div class="grid-2">
+
+                    <div class="file-box">
+                        <label style="font-weight:bold; display:block; margin-bottom:6px;">
+                            Upload File (PDF, DOC, MP4)
+                        </label>
+                        <input type="file" id="materialFile"
+                            accept=".pdf,.doc,.docx,.mp4,.webm">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Or Enter Link (Optional)</label>
+                        <input type="url" id="materialURL"
+                            placeholder="https://example.com">
+                    </div>
+
+                </div>
+
+                <button type="submit" class="btn-save">
+                    Add Study Material
+                </button>
+
+            </form>
+
+        </section>
+
+        <!-- NATURAL SCIENCE -->
+
+        <section class="wide-card">
+
+            <div class="stream-hdr nat-hdr">
+                Natural Science Study Materials
+            </div>
+
+            <table style="width:100%; border-collapse:collapse;">
+
+                <thead>
+                    <tr style="background:#162B4D; color:white; text-align:left;">
+                        <th style="padding:10px;">No.</th>
+                        <th style="padding:10px;">Title</th>
+                        <th style="padding:10px;">Subject</th>
+                        <th style="padding:10px;">Description</th>
+                        <th style="padding:10px;">File / Link</th>
+                        <th style="padding:10px;">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="naturalMatBody"></tbody>
+
+            </table>
+
+        </section>
+
+        <!-- SOCIAL SCIENCE -->
+
+        <section class="wide-card">
+
+            <div class="stream-hdr soc-hdr">
+                Social Science Study Materials
+            </div>
+
+            <table style="width:100%; border-collapse:collapse;">
+
+                <thead>
+                    <tr style="background:#162B4D; color:white; text-align:left;">
+                        <th style="padding:10px;">No.</th>
+                        <th style="padding:10px;">Title</th>
+                        <th style="padding:10px;">Subject</th>
+                        <th style="padding:10px;">Description</th>
+                        <th style="padding:10px;">File / Link</th>
+                        <th style="padding:10px;">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="socialMatBody"></tbody>
+
+            </table>
+
+        </section>
+
+    </main>
+</div>
+
+<script>
+
+    let materials = JSON.parse(localStorage.getItem("materials")) || [];
+
+    const matSubSelect = document.getElementById("materialSubject");
+    const matStreamSelect = document.getElementById("materialStream");
+
+
+    // OPEN DATABASE
+    function openDB() {
+
+        return new Promise((res, rej) => {
+
+            const req = indexedDB.open("EntranceExamDB", 1);
+
+            req.onupgradeneeded = e => {
+
+                const db = e.target.result;
+
+                if (!db.objectStoreNames.contains("materialFiles")) {
+                    db.createObjectStore("materialFiles", {
+                        keyPath: "id"
+                    });
+                }
+
+            };
+
+            req.onsuccess = () => res(req.result);
+            req.onerror = () => rej(req.error);
+
+        });
+
+    }
+
+
+    // READ FILE
+    function readAsDataURL(file) {
+
+        return new Promise((res, rej) => {
+
+            const r = new FileReader();
+
+            r.onload = () => res(r.result);
+            r.onerror = () => rej(r.error);
+
+            r.readAsDataURL(file);
+
+        });
+
+    }
+
+
+    // SAVE FILE
+    async function saveFile(id, file) {
+
+        const dataUrl = await readAsDataURL(file);
+        const db = await openDB();
+
+        return new Promise((res, rej) => {
+
+            const tx = db.transaction("materialFiles", "readwrite");
+
+            tx.objectStore("materialFiles").put({
+                id: id,
+                dataUrl: dataUrl,
+                name: file.name,
+                type: file.type
+            });
+
+            tx.oncomplete = () => {
+                db.close();
+                res();
+            };
+
+            tx.onerror = () => {
+                db.close();
+                rej(tx.error);
+            };
+
+        });
+
+    }
+
+
+    // GET FILE
+    async function getFile(id) {
+
+        const db = await openDB();
+
+        return new Promise((res, rej) => {
+
+            const tx = db.transaction("materialFiles", "readonly");
+
+            const request = tx.objectStore("materialFiles").get(id);
+
+            request.onsuccess = () => {
+                const result = request.result;
+                db.close();
+                res(result);
+            };
+
+            request.onerror = () => {
+                db.close();
+                rej(request.error);
+            };
+
+        });
+
+    }
+
+
+    // DELETE FILE
+    async function delFile(id) {
+
+        const db = await openDB();
+
+        return new Promise((res, rej) => {
+
+            const tx = db.transaction("materialFiles", "readwrite");
+
+            tx.objectStore("materialFiles").delete(id);
+
+            tx.oncomplete = () => {
+                db.close();
+                res();
+            };
+
+            tx.onerror = () => {
+                db.close();
+                rej(tx.error);
+            };
+
+        });
+
+    }
+
+
+    // CONVERT DATA URL TO BLOB
+    function dataURLtoBlob(dataUrl) {
+
+        const parts = dataUrl.split(",");
+        const mime = parts[0].match(/:(.*?);/)[1];
+        const bstr = atob(parts[1]);
+
+        let n = bstr.length;
+
+        const u8arr = new Uint8Array(n);
+
+        while (n--) {
+            u8arr[n] = bstr.charCodeAt(n);
+        }
+
+        return new Blob([u8arr], { type: mime });
+
+    }
+
+
+    // LOAD SUBJECTS
+    function loadSubjects() {
+
+        const subs = JSON.parse(localStorage.getItem("subjects")) || [];
+
+        matSubSelect.innerHTML =
+            '<option value="">-- Select Subject --</option>';
+
+        subs.forEach(s => {
+
+            const opt = document.createElement("option");
+
+            opt.value = s.name;
+            opt.textContent = s.name + " (" + (s.stream || "Both") + ")";
+            opt.dataset.stream = s.stream || "";
+
+            matSubSelect.appendChild(opt);
+
+        });
+
+    }
+
+
+    // AUTO SELECT STREAM
+    matSubSelect.onchange = function() {
+
+        const st = (
+            this.options[this.selectedIndex].dataset.stream || ""
+        ).toLowerCase();
+
+        if (st.includes("natural")) {
+            matStreamSelect.value = "Natural Science";
+        }
+
+        else if (st.includes("social")) {
+            matStreamSelect.value = "Social Science";
+        }
+
+        else if (st.includes("both")) {
+            matStreamSelect.value = "Both";
+        }
+
+    };
+
+
+    // DETECT MATERIAL STREAM
+    function detectMatStream(m) {
+
+        const st = (m.stream || "").trim().toLowerCase();
+
+        if (st === "natural science") return "natural";
+
+        if (st === "social science") return "social";
+
+        if (st === "both") return "both";
+
+        const subName = (m.subject || "").trim().toLowerCase();
+
+        if (
+            subName.includes("natural") ||
+            ["physics", "chemistry", "biology"].some(
+                k => subName.includes(k)
+            )
+        ) {
+            return "natural";
+        }
+
+        if (
+            subName.includes("social") ||
+            ["history", "geography", "economics"].some(
+                k => subName.includes(k)
+            )
+        ) {
+            return "social";
+        }
+
+        return "both";
+
+    }
+
+
+    // ADD MATERIAL
+    document.getElementById("materialForm").onsubmit = async function(e) {
+
+        e.preventDefault();
+
+        const title = document.getElementById("materialTitle").value.trim();
+        const subject = matSubSelect.value;
+        const stream = matStreamSelect.value;
+
+        const description =
+            document.getElementById("materialDescription").value.trim();
+
+        const url =
+            document.getElementById("materialURL").value.trim();
+
+        const file = document.getElementById("materialFile").files[0];
+
+        if (!file && !url) {
+            alert("Please upload a file or enter a link.");
+            return;
+        }
+
+        const newMat = {
+            id: "mat_" + Date.now(),
+            title: title,
+            subject: subject,
+            stream: stream,
+            description: description,
+            url: url,
+            fileId: null,
+            fileName: ""
+        };
+
+        try {
+
+            if (file) {
+
+                const fileId = "material_" + newMat.id;
+
+                await saveFile(fileId, file);
+
+                newMat.fileId = fileId;
+                newMat.fileName = file.name;
+
+            }
+
+            materials.push(newMat);
+
+            localStorage.setItem(
+                "materials",
+                JSON.stringify(materials)
+            );
+
+            this.reset();
+
+            render(materials);
+
+        } catch (error) {
+
+            console.error("Error saving material:", error);
+            alert("Failed to save material.");
+
+        }
+
+    };
+
+
+    // OPEN MATERIAL
+    async function openMat(fileId) {
+
+        try {
+
+            const saved = await getFile(fileId);
+
+            if (!saved || !saved.dataUrl) return;
+
+            const blob = dataURLtoBlob(saved.dataUrl);
+            const blobUrl = URL.createObjectURL(blob);
+
+            window.open(blobUrl, "_blank");
+
+        } catch (error) {
+
+            console.error("Error opening material:", error);
+            alert("Unable to open file.");
+
+        }
+
+    }
+
+
+    // FILL TABLE
+    function fillTable(list, tbody, tableStream) {
+
+        tbody.innerHTML = "";
+
+        if (list.length === 0) {
+
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" style="text-align:center; padding:20px;">
+                        No materials available.
+                    </td>
+                </tr>
+            `;
+
+            return;
+
+        }
+
+        list.forEach((m, i) => {
+
+            const tr = document.createElement("tr");
+            tr.style.borderBottom = "1px solid #ddd";
+
+            const numberTd = document.createElement("td");
+            numberTd.style.padding = "10px";
+            numberTd.textContent = i + 1;
+
+            const titleTd = document.createElement("td");
+            titleTd.style.padding = "10px";
+
+            const bold = document.createElement("b");
+            bold.textContent = m.title;
+            titleTd.appendChild(bold);
+
+            const subjectTd = document.createElement("td");
+            subjectTd.style.padding = "10px";
+            subjectTd.textContent = m.subject;
+
+            const descriptionTd = document.createElement("td");
+            descriptionTd.style.padding = "10px";
+            descriptionTd.textContent = m.description || "-";
+
+            const fileTd = document.createElement("td");
+            fileTd.style.padding = "10px";
+
+            if (m.fileId) {
+
+                const fileBtn = document.createElement("button");
+
+                fileBtn.className = "btn-open";
+                fileBtn.textContent = "Open " + m.fileName;
+
+                fileBtn.onclick = () => openMat(m.fileId);
+
+                fileTd.appendChild(fileBtn);
+
+            }
+
+            else if (m.url) {
+
+                const link = document.createElement("a");
+
+                link.href = m.url;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.textContent = "Open Link";
+
+                fileTd.appendChild(link);
+
+            }
+
+            else {
+
+                fileTd.textContent = "No file";
+
+            }
+
+            const actionTd = document.createElement("td");
+            actionTd.style.padding = "10px";
+
+            const deleteBtn = document.createElement("button");
+
+            deleteBtn.className = "btn-del";
+            deleteBtn.textContent = "Delete";
+
+            deleteBtn.onclick = () => removeMat(m.id, tableStream);
+
+            actionTd.appendChild(deleteBtn);
+
+            tr.append(
+                numberTd,
+                titleTd,
+                subjectTd,
+                descriptionTd,
+                fileTd,
+                actionTd
+            );
+
+            tbody.appendChild(tr);
+
+        });
+
+    }
+
+
+    // RENDER MATERIALS
+    function render(list) {
+
+        const natList = [];
+        const socList = [];
+
+        list.forEach(m => {
+
+            const st = detectMatStream(m);
+
+            if (st === "natural") {
+                natList.push(m);
+            }
+
+            else if (st === "social") {
+                socList.push(m);
+            }
+
+            else {
+                natList.push(m);
+                socList.push(m);
+            }
+
+        });
+
+        fillTable(
+            natList,
+            document.getElementById("naturalMatBody"),
+            "Natural Science"
+        );
+
+        fillTable(
+            socList,
+            document.getElementById("socialMatBody"),
+            "Social Science"
+        );
+
+    }
+
+
+    // DELETE MATERIAL
+    async function removeMat(id, tableStream) {
+
+        const mat = materials.find(
+            m => String(m.id) === String(id)
+        );
+
+        if (!mat) return;
+
+        if (detectMatStream(mat) === "both") {
+
+            mat.stream = (
+                tableStream === "Natural Science"
+            ) ? "Social Science" : "Natural Science";
+
+            localStorage.setItem(
+                "materials",
+                JSON.stringify(materials)
+            );
+
+            render(materials);
+
+            return;
+
+        }
+
+        try {
+
+            if (mat.fileId) {
+                await delFile(mat.fileId);
+            }
+
+            materials = materials.filter(
+                m => String(m.id) !== String(id)
+            );
+
+            localStorage.setItem(
+                "materials",
+                JSON.stringify(materials)
+            );
+
+            render(materials);
+
+        } catch (error) {
+
+            console.error("Error deleting material:", error);
+
+        }
+
+    }
+
+
+    // INITIALIZE
+    loadSubjects();
+    render(materials);
+
+</script>
+
+</body>
+</html>

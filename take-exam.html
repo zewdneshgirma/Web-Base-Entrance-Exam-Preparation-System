@@ -1,0 +1,670 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Take Examination - Entrance Exam Preparation System</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .exam-container {
+            max-width: 900px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .exam-header {
+            background: #162B4D;
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .exam-header h1 {
+            margin-bottom: 12px;
+        }
+
+        .timer {
+            background: #E8F0FE;
+            color: #162B4D;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 20px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .question-card {
+            background: white;
+            padding: 22px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .question-card h3 {
+            color: #162B4D;
+            margin-bottom: 18px;
+        }
+
+        .option {
+            display: block;
+            padding: 12px;
+            margin: 10px 0;
+            background: #F5F7FA;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .option:hover {
+            background: #E8F0FE;
+        }
+
+        .option input {
+            margin-right: 10px;
+        }
+
+        .submit-button {
+            background: #2563EB;
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            border-radius: 7px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        .submit-button:hover {
+            background: #162B4D;
+        }
+
+        .submit-button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        .message {
+            padding: 20px;
+            background: #E8F0FE;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .progress-text {
+            margin-bottom: 15px;
+            color: #555;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="navbar">
+        <div class="nav-container">
+
+            <div class="logo">
+                Entrance Exam Preparation System
+            </div>
+
+            <nav class="nav-links">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="subject.html">Subjects</a>
+                <a href="material.html">Materials</a>
+                <a href="Past-Exam.html">Past Exams</a>
+                <a href="Examination.html">Examinations</a>
+                <a href="history.html">History</a>
+                <a href="#" onclick="logoutStudent()">Logout</a>
+            </nav>
+
+        </div>
+    </header>
+
+
+    <!-- Examination Content -->
+    <main class="exam-container">
+
+        <div id="examMessage" class="message" style="display:none;"></div>
+
+        <div id="examContent" style="display:none;">
+
+            <div class="exam-header">
+                <h1 id="examTitle">Examination</h1>
+                <p id="examSubject"></p>
+                <p id="studentName"></p>
+                <p id="totalQuestionText"></p>
+            </div>
+
+            <div class="timer">
+                Time Remaining:
+                <span id="timeRemaining">00:00</span>
+            </div>
+
+            <p class="progress-text" id="progressText">
+                Answer the questions below.
+            </p>
+
+            <form id="examForm">
+
+                <div id="questionsContainer"></div>
+
+                <button
+                    type="submit"
+                    class="submit-button"
+                    id="submitButton">
+                    Submit Examination
+                </button>
+
+            </form>
+
+        </div>
+
+    </main>
+
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>
+            &copy; 2026 Entrance Exam Preparation System.
+            All Rights Reserved.
+        </p>
+    </footer>
+
+
+    <!-- Examination JavaScript -->
+    <script>
+
+        // Get current student
+        function getStudent() {
+
+            try {
+                return JSON.parse(
+                    localStorage.getItem("currentStudent") || "null"
+                );
+            } catch (error) {
+                return null;
+            }
+
+        }
+
+
+        // Get selected examination
+        let selectedExam = null;
+
+        try {
+            selectedExam = JSON.parse(
+                localStorage.getItem("selectedExamination") || "null"
+            );
+        } catch (error) {
+            selectedExam = null;
+        }
+
+
+        // Get all questions
+        let allQuestions = [];
+
+        try {
+            allQuestions = JSON.parse(
+                localStorage.getItem("examQuestions") || "[]"
+            );
+
+            if (!Array.isArray(allQuestions)) {
+                allQuestions = [];
+            }
+
+        } catch (error) {
+            allQuestions = [];
+        }
+
+
+        const student = getStudent();
+
+        let questions = [];
+        let remainingSeconds = 0;
+        let timerInterval = null;
+        let submitted = false;
+
+
+        const examMessage = document.getElementById("examMessage");
+        const examContent = document.getElementById("examContent");
+
+
+        // Display error message
+        function showMessage(message) {
+
+            examMessage.style.display = "block";
+            examMessage.textContent = message;
+
+            examContent.style.display = "none";
+
+        }
+
+
+        // Validate selected examination
+        if (!selectedExam) {
+
+            showMessage(
+                "No examination selected. Please go to the Examinations page and select an examination."
+            );
+
+        } else if (!student) {
+
+            showMessage("Student information is not available. Please login.");
+
+        } else {
+
+            // Filter questions by examination subject
+            const subjectQuestions = allQuestions.filter(function(question) {
+
+                return (
+                    (question.subject || "").toLowerCase() ===
+                    (selectedExam.subject || "").toLowerCase()
+                );
+
+            });
+
+
+            // Get required question count
+            const requestedCount = Number(selectedExam.questions) || 0;
+
+            // Use available questions
+            questions = subjectQuestions.slice(0, requestedCount);
+
+
+            // Validate questions
+            const validQuestions = questions.filter(function(question) {
+
+                return (
+                    question.question &&
+                    question.options &&
+                    question.options.A &&
+                    question.options.B &&
+                    question.options.C &&
+                    question.options.D &&
+                    ["A", "B", "C", "D"].includes(
+                        String(question.answer).toUpperCase()
+                    )
+                );
+
+            });
+
+
+            questions = validQuestions;
+
+
+            if (questions.length === 0) {
+
+                showMessage(
+                    "No valid questions are available for this examination. Please contact the administrator."
+                );
+
+            } else {
+
+                startExamPage();
+
+            }
+
+        }
+
+
+        // Start examination page
+        function startExamPage() {
+
+            examContent.style.display = "block";
+
+            document.getElementById("examTitle").textContent =
+                selectedExam.title || "Examination";
+
+            document.getElementById("examSubject").textContent =
+                "Subject: " + (selectedExam.subject || "Not specified");
+
+            document.getElementById("studentName").textContent =
+                "Student: " + (student.fullName || student.name || "Student");
+
+            document.getElementById("totalQuestionText").textContent =
+                "Total Questions: " + questions.length;
+
+            document.getElementById("progressText").textContent =
+                "Please answer all questions and submit your examination.";
+
+
+            displayQuestions();
+
+
+            // Set examination duration
+            const duration = Number(selectedExam.duration) || 30;
+
+            remainingSeconds = duration * 60;
+
+            updateTimer();
+
+            timerInterval = setInterval(function() {
+
+                remainingSeconds--;
+
+                updateTimer();
+
+                if (remainingSeconds <= 0) {
+
+                    clearInterval(timerInterval);
+
+                    
+
+                    submitExam(true);
+
+                }
+
+            }, 1000);
+
+        }
+
+
+        // Display questions
+        function displayQuestions() {
+
+            const container =
+                document.getElementById("questionsContainer");
+
+            container.innerHTML = "";
+
+
+            questions.forEach(function(question, index) {
+
+                const card = document.createElement("div");
+
+                card.className = "question-card";
+
+
+                const heading = document.createElement("h3");
+
+                heading.textContent =
+                    "Question " + (index + 1) + ": " + question.question;
+
+                card.appendChild(heading);
+
+
+                // Display options A, B, C, D
+                ["A", "B", "C", "D"].forEach(function(optionKey) {
+
+                    const label = document.createElement("label");
+
+                    label.className = "option";
+
+                    const radio = document.createElement("input");
+
+                    radio.type = "radio";
+                    radio.name = "question" + index;
+                    radio.value = optionKey;
+
+                    radio.addEventListener("change", updateProgress);
+
+                    label.appendChild(radio);
+
+                    label.appendChild(
+                        document.createTextNode(
+                            optionKey + ". " + question.options[optionKey]
+                        )
+                    );
+
+                    card.appendChild(label);
+
+                });
+
+
+                container.appendChild(card);
+
+            });
+
+        }
+
+
+        // Update answered question count
+        function updateProgress() {
+
+            let answered = 0;
+
+            questions.forEach(function(question, index) {
+
+                const selected = document.querySelector(
+                    'input[name="question' + index + '"]:checked'
+                );
+
+                if (selected) {
+                    answered++;
+                }
+
+            });
+
+            document.getElementById("progressText").textContent =
+                "Answered: " + answered + " / " + questions.length;
+
+        }
+
+
+        // Update timer
+        function updateTimer() {
+
+            const minutes = Math.floor(remainingSeconds / 60);
+
+            const seconds = remainingSeconds % 60;
+
+            document.getElementById("timeRemaining").textContent =
+                String(minutes).padStart(2, "0") + ":" +
+                String(seconds).padStart(2, "0");
+
+        }
+
+
+        // Submit examination
+        function submitExam(autoSubmit = false) {
+
+            if (submitted) {
+                return;
+            }
+
+            if (!autoSubmit) {
+
+                const confirmation = confirm(
+                    "Are you sure you want to submit your examination?"
+                );
+
+                if (!confirmation) {
+                    return;
+                }
+
+            }
+
+
+            submitted = true;
+
+            clearInterval(timerInterval);
+
+            document.getElementById("submitButton").disabled = true;
+
+
+            let score = 0;
+            let answered = 0;
+
+            const answers = [];
+
+
+            // Check student answers
+            questions.forEach(function(question, index) {
+
+                const selected = document.querySelector(
+                    'input[name="question' + index + '"]:checked'
+                );
+
+                const studentAnswer = selected ? selected.value : "";
+
+                const correctAnswer =
+                    String(question.answer).toUpperCase();
+
+                if (studentAnswer !== "") {
+                    answered++;
+                }
+
+                if (studentAnswer === correctAnswer) {
+                    score++;
+                }
+
+                answers.push({
+                    questionId: question.id,
+                    question: question.question,
+                    studentAnswer: studentAnswer,
+                    correctAnswer: correctAnswer
+                });
+
+            });
+
+
+            // Calculate percentage
+            const total = questions.length;
+
+            const percentage = total > 0
+                ? (score / total) * 100
+                : 0;
+
+            const passMark = Number(selectedExam.passMark) || 50;
+
+            const status = percentage >= passMark
+                ? "Passed"
+                : "Failed";
+
+
+            // Create examination result
+            const attempt = {
+
+                id: Date.now(),
+
+                title: selectedExam.title,
+
+                subject: selectedExam.subject,
+
+                studentName:
+                    student.fullName || student.name || "Student",
+
+                studentEmail: student.email || "",
+
+                score: score,
+
+                total: total,
+
+                answered: answered,
+
+                percentage: Number(percentage.toFixed(2)),
+
+                passMark: passMark,
+
+                status: status,
+
+                date: new Date().toLocaleString()
+
+            };
+
+
+            // Save examination history
+            let examHistory = [];
+
+            try {
+                examHistory = JSON.parse(
+                    localStorage.getItem("examHistory") || "[]"
+                );
+
+                if (!Array.isArray(examHistory)) {
+                    examHistory = [];
+                }
+
+            } catch (error) {
+                examHistory = [];
+            }
+
+            examHistory.push(attempt);
+
+            localStorage.setItem(
+                "examHistory",
+                JSON.stringify(examHistory)
+            );
+
+
+            // Save result information
+            localStorage.setItem(
+                "examAttemptId",
+                String(attempt.id)
+            );
+
+            localStorage.setItem(
+                "examScore",
+                String(score)
+            );
+
+            localStorage.setItem(
+                "totalQuestions",
+                String(total)
+            );
+
+            localStorage.setItem(
+                "answeredQuestions",
+                String(answered)
+            );
+
+            localStorage.setItem(
+                "examPercentage",
+                String(percentage.toFixed(2))
+            );
+
+            localStorage.setItem(
+                "examPassMark",
+                String(passMark)
+            );
+
+            localStorage.setItem(
+                "examAnswers",
+                JSON.stringify(answers)
+            );
+
+            localStorage.setItem(
+                "examSubject",
+                selectedExam.subject || ""
+            );
+
+            localStorage.setItem(
+                "examTitle",
+                selectedExam.title || ""
+            );
+
+
+            // Go to result page
+            window.location.href = "result.html";
+
+        }
+
+
+        // Form submission
+        document.getElementById("examForm")
+            .addEventListener("submit", function(event) {
+
+                event.preventDefault();
+
+                submitExam(false);
+
+            });
+
+    </script>
+
+
+    <!-- Student Authentication Script -->
+    <script src="js/auth.js"></script>
+
+    <!-- Navigation Script -->
+    <script src="js/navigation.js"></script>
+
+</body>
+</html>
