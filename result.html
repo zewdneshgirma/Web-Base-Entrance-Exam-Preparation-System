@@ -102,6 +102,22 @@
             border-radius: 8px;
             text-align: center;
         }
+
+        @media print {
+            .navbar,
+            .footer,
+            .result-buttons {
+                display: none;
+            }
+
+            .result-container {
+                margin: 0 auto;
+            }
+
+            .result-card {
+                box-shadow: none;
+            }
+        }
     </style>
 </head>
 
@@ -128,7 +144,6 @@
         </div>
     </header>
 
-
     <!-- Result Section -->
     <main class="result-container">
 
@@ -142,7 +157,6 @@
 
     </main>
 
-
     <!-- Footer -->
     <footer class="footer">
         <p>
@@ -151,208 +165,266 @@
         </p>
     </footer>
 
-
     <!-- Result JavaScript -->
     <script>
-
-        // Get saved result information
-        const score = Number(
-            localStorage.getItem("examScore") || 0
-        );
-
-        const total = Number(
-            localStorage.getItem("totalQuestions") || 0
-        );
-
-        const answered = Number(
-            localStorage.getItem("answeredQuestions") || 0
-        );
-
-        const percentage = Number(
-            localStorage.getItem("examPercentage") || 0
-        );
-
-        const passMark = Number(
-            localStorage.getItem("examPassMark") || 50
-        );
-
-        const examTitle =
-            localStorage.getItem("examTitle") || "Examination";
-
-        const examSubject =
-            localStorage.getItem("examSubject") || "Not specified";
-
-        const attemptId =
-            localStorage.getItem("examAttemptId");
-
 
         // Get current student
         let student = null;
 
         try {
-
             student = JSON.parse(
                 localStorage.getItem("currentStudent") || "null"
             );
-
         } catch (error) {
-
             student = null;
-
         }
 
-
-        // Result display area
-        const resultDetails =
-            document.getElementById("resultDetails");
-
-
-        // Check whether a result exists
-        let attempt = null;
+        // Get examination history
+        let history = [];
 
         try {
-
-            const history = JSON.parse(
+            history = JSON.parse(
                 localStorage.getItem("examHistory") || "[]"
             );
 
-            if (Array.isArray(history) && attemptId) {
-
-                attempt = history.find(function(item) {
-
-                    return String(item.id) === String(attemptId);
-
-                });
-
+            if (!Array.isArray(history)) {
+                history = [];
             }
 
         } catch (error) {
-
-            attempt = null;
-
+            history = [];
         }
 
+        // Get attempt ID
+        const attemptId = localStorage.getItem("examAttemptId");
 
-        // Display result
-        if (!attempt || total <= 0) {
+        // Find the current examination attempt
+        let attempt = null;
+
+        if (attemptId) {
+            attempt = history.find(function(item) {
+                return String(item.id) === String(attemptId);
+            });
+        }
+
+        // If attempt ID is unavailable, find the latest attempt
+        if (!attempt && history.length > 0) {
+
+            const studentEmail = student
+                ? String(student.email || "").toLowerCase()
+                : "";
+
+            const studentAttempts = history.filter(function(item) {
+
+                if (!studentEmail) {
+                    return false;
+                }
+
+                return String(item.studentEmail || "").toLowerCase()
+                    === studentEmail;
+
+            });
+
+            if (studentAttempts.length > 0) {
+                attempt = studentAttempts[studentAttempts.length - 1];
+            }
+        }
+
+        // Get result display area
+        const resultDetails =
+            document.getElementById("resultDetails");
+
+        // Show result
+        if (!attempt) {
 
             resultDetails.innerHTML = `
                 <div class="no-result">
+
                     <h3>No Examination Result Found</h3>
+
                     <p>
                         Please complete an examination first
                         to view your result.
                     </p>
+
                     <div class="result-buttons">
-                        <a href="Examination.html" class="dashboard-button">
+
+                        <a href="Examination.html"
+                           class="dashboard-button">
                             Go to Examinations
                         </a>
-                        <a href="dashboard.html" class="history-button">
+
+                        <a href="dashboard.html"
+                           class="history-button">
                             Dashboard
                         </a>
+
                     </div>
+
                 </div>
             `;
 
         } else {
 
-            const status = attempt.status || "Failed";
+            // Get result information from the saved attempt
+            const score = Number(attempt.score || 0);
+
+            const total = Number(attempt.total || 0);
+
+            const answered = Number(
+                attempt.answered !== undefined
+                    ? attempt.answered
+                    : 0
+            );
+
+            const percentage = Number(
+                attempt.percentage !== undefined
+                    ? attempt.percentage
+                    : (total > 0 ? (score / total) * 100 : 0)
+            );
+
+            const passMark = Number(
+                attempt.passMark !== undefined
+                    ? attempt.passMark
+                    : 50
+            );
+
+            const examTitle =
+                attempt.title || "Examination";
+
+            const examSubject =
+                attempt.subject || "Not specified";
+
+            const studentName =
+                attempt.studentName ||
+                (student
+                    ? student.fullName || student.name
+                    : "Student") ||
+                "Student";
+
+            const studentEmail =
+                attempt.studentEmail ||
+                (student ? student.email : "") ||
+                "Not available";
+
+            const status =
+                attempt.status ||
+                (percentage >= passMark ? "Passed" : "Failed");
 
             const statusClass =
                 status === "Passed" ? "passed" : "failed";
 
+            const examDate =
+                attempt.date || "Not available";
 
-            resultDetails.innerHTML = `
+            // Display examination result
+            if (total <= 0) {
 
-                <h2>${escapeHTML(examTitle)}</h2>
+                resultDetails.innerHTML = `
+                    <div class="no-result">
+                        <h3>Invalid Examination Result</h3>
+                        <p>Please take the examination again.</p>
+                        <a href="Examination.html"
+                           class="dashboard-button">
+                            Go to Examinations
+                        </a>
+                    </div>
+                `;
 
-                <div class="result-score">
-                    ${score} / ${total}
-                </div>
+            } else {
 
-                <div class="result-details">
+                resultDetails.innerHTML = `
 
-                    <p>
-                        <strong>Student Name:</strong>
-                        ${escapeHTML(student ? (student.fullName || student.name || "Student") : "Student")}
+                    <h2>${escapeHTML(examTitle)}</h2>
+
+                    <div class="result-score">
+                        ${score} / ${total}
+                    </div>
+
+                    <div class="result-details">
+
+                        <p>
+                            <strong>Student Name:</strong>
+                            ${escapeHTML(studentName)}
+                        </p>
+
+                        <p>
+                            <strong>Student Email:</strong>
+                            ${escapeHTML(studentEmail)}
+                        </p>
+
+                        <p>
+                            <strong>Subject:</strong>
+                            ${escapeHTML(examSubject)}
+                        </p>
+
+                        <p>
+                            <strong>Total Questions:</strong>
+                            ${total}
+                        </p>
+
+                        <p>
+                            <strong>Answered Questions:</strong>
+                            ${answered}
+                        </p>
+
+                        <p>
+                            <strong>Correct Answers:</strong>
+                            ${score}
+                        </p>
+
+                        <p>
+                            <strong>Incorrect or Unanswered:</strong>
+                            ${total - score}
+                        </p>
+
+                        <p>
+                            <strong>Percentage:</strong>
+                            ${percentage.toFixed(2)}%
+                        </p>
+
+                        <p>
+                            <strong>Required Pass Mark:</strong>
+                            ${passMark}%
+                        </p>
+
+                        <p>
+                            <strong>Examination Date:</strong>
+                            ${escapeHTML(examDate)}
+                        </p>
+
+                    </div>
+
+                    <p class="${statusClass}">
+                        ${escapeHTML(status)}
                     </p>
 
-                    <p>
-                        <strong>Student Email:</strong>
-                        ${escapeHTML(student ? (student.email || "Not available") : "Not available")}
-                    </p>
+                    <div class="result-buttons">
 
-                    <p>
-                        <strong>Subject:</strong>
-                        ${escapeHTML(examSubject)}
-                    </p>
+                        <a href="dashboard.html"
+                           class="dashboard-button">
+                            Dashboard
+                        </a>
 
-                    <p>
-                        <strong>Total Questions:</strong>
-                        ${total}
-                    </p>
+                        <a href="history.html"
+                           class="history-button">
+                            View History
+                        </a>
 
-                    <p>
-                        <strong>Answered Questions:</strong>
-                        ${answered}
-                    </p>
+                        <button
+                            type="button"
+                            class="print-button"
+                            onclick="window.print()">
+                            Print Result
+                        </button>
 
-                    <p>
-                        <strong>Correct Answers:</strong>
-                        ${score}
-                    </p>
+                    </div>
 
-                    <p>
-                        <strong>Incorrect or Unanswered:</strong>
-                        ${total - score}
-                    </p>
-
-                    <p>
-                        <strong>Percentage:</strong>
-                        ${percentage.toFixed(2)}%
-                    </p>
-
-                    <p>
-                        <strong>Required Pass Mark:</strong>
-                        ${passMark}%
-                    </p>
-
-                    <p>
-                        <strong>Examination Date:</strong>
-                        ${escapeHTML(attempt.date || "Not available")}
-                    </p>
-
-                </div>
-
-                <p class="${statusClass}">
-                    ${escapeHTML(status)}
-                </p>
-
-                <div class="result-buttons">
-
-                    <a href="dashboard.html" class="dashboard-button">
-                        Dashboard
-                    </a>
-
-                    <a href="history.html" class="history-button">
-                        View History
-                    </a>
-
-                    <button
-                        type="button"
-                        class="print-button"
-                        onclick="window.print()">
-                        Print Result
-                    </button>
-
-                </div>
-
-            `;
-
+                `;
+            }
         }
 
-
-        // Prevent HTML injection when displaying text
+        // Prevent HTML injection
         function escapeHTML(value) {
 
             return String(value).replace(/[&<>"']/g, function(character) {
@@ -368,11 +440,9 @@
                 return entities[character];
 
             });
-
         }
 
     </script>
-
 
     <!-- Navigation Script -->
     <script src="js/navigation.js"></script>
