@@ -1,165 +1,1289 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Examinations - Entrance Exam Preparation System</title>
+
     <link rel="stylesheet" href="style.css">
+
     <style>
-        .examination-container { max-width: 1100px; margin: 40px auto; padding: 20px; }
-        .page-header { margin-bottom: 25px; }
-        .page-header h1 { color: #162B4D; margin-bottom: 10px; }
-        .search-input { width: 100%; padding: 13px; border: 1px solid #D5DCE8; border-radius: 8px; margin: 20px 0; font-size: 16px; }
-        .examination-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
-        .examination-card { background: white; padding: 22px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08); border-top: 4px solid #2563EB; }
-        .examination-card h3 { color: #162B4D; margin-bottom: 12px; }
-        .examination-card p { margin-bottom: 10px; color: #555; }
-        .start-button { background: #2563EB; color: white; border: none; padding: 11px 18px; border-radius: 6px; cursor: pointer; font-size: 15px; width: 100%; font-weight: bold; }
-        .start-button:hover { background: #162B4D; }
-        .start-button:disabled { background: #999; cursor: not-allowed; }
-        .no-examinations { background: #E8F0FE; padding: 25px; border-radius: 8px; text-align: center; grid-column: 1 / -1; }
+        /* =====================================
+           GLOBAL DESIGN
+        ====================================== */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #F4F7FC;
+            color: #1E293B;
+            font-family: Arial, sans-serif;
+        }
+
+        /* =====================================
+           NAVIGATION
+        ====================================== */
+
+        .navbar {
+            background: white;
+            border-bottom: 1px solid #E2E8F0;
+        }
+
+        .navbar .logo {
+            color: #162B4D;
+            font-weight: bold;
+        }
+
+        .navbar .nav-links a {
+            color: #162B4D;
+            text-decoration: none;
+        }
+
+        .navbar .nav-links a:hover,
+        .navbar .nav-links a.active-page {
+            color: #2563EB;
+            font-weight: bold;
+        }
+
+        /* =====================================
+           MAIN CONTAINER
+        ====================================== */
+
+        .examination-container {
+            width: 100%;
+            max-width: 1150px;
+            min-height: 65vh;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .page-header {
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            color: #162B4D;
+            font-size: 29px;
+            margin-bottom: 10px;
+        }
+
+        .page-header p {
+            color: #64748B;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        /* =====================================
+           STUDENT STREAM BANNER
+        ====================================== */
+
+        .stream-banner {
+            background: #EFF6FF;
+            border-left: 5px solid #2563EB;
+            padding: 18px 22px;
+            border-radius: 9px;
+            margin: 20px 0 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .welcome-text strong {
+            color: #162B4D;
+            font-size: 15px;
+        }
+
+        .welcome-text p {
+            margin: 6px 0 0;
+            color: #475569;
+            font-size: 13px;
+        }
+
+        .stream-badge {
+            background: #162B4D;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        /* =====================================
+           SEARCH
+        ====================================== */
+
+        .search-input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-size: 14px;
+            outline: none;
+            background: white;
+        }
+
+        .search-input:focus {
+            border-color: #2563EB;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        /* =====================================
+           EXAM SUMMARY
+        ====================================== */
+
+        .exam-summary {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .exam-summary h2 {
+            color: #162B4D;
+            font-size: 21px;
+            margin: 0;
+        }
+
+        .exam-count {
+            background: #DBEAFE;
+            color: #1E40AF;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        /* =====================================
+           EXAMINATION GRID
+        ====================================== */
+
+        .examination-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .examination-card {
+            min-width: 0;
+            background: white;
+            padding: 24px;
+            border-radius: 11px;
+            border: 1px solid #E2E8F0;
+            border-top: 4px solid #2563EB;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: 0.25s;
+        }
+
+        .examination-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 22px rgba(37, 99, 235, 0.09);
+        }
+
+        .exam-stream-label {
+            display: inline-block;
+            background: #EFF6FF;
+            color: #1E40AF;
+            padding: 6px 11px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .examination-card h3 {
+            color: #162B4D;
+            font-size: 18px;
+            line-height: 1.5;
+            margin: 8px 0 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .examination-card p {
+            margin: 9px 0;
+            color: #475569;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .examination-card strong {
+            color: #162B4D;
+        }
+
+        /* =====================================
+           START EXAM BUTTON
+        ====================================== */
+
+        .start-button {
+            background: #2563EB;
+            color: white;
+            border: none;
+            padding: 13px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 14px;
+            width: 100%;
+            font-weight: bold;
+            margin-top: 18px;
+            transition: 0.2s;
+        }
+
+        .start-button:hover {
+            background: #162B4D;
+        }
+
+        .start-button:disabled {
+            background: #94A3B8;
+            cursor: not-allowed;
+        }
+
+        /* =====================================
+           EMPTY MESSAGE
+        ====================================== */
+
+        .no-examinations {
+            background: white;
+            border: 1px solid #E2E8F0;
+            padding: 35px 20px;
+            border-radius: 10px;
+            text-align: center;
+            grid-column: 1 / -1;
+        }
+
+        .no-examinations h3 {
+            color: #162B4D;
+            margin-bottom: 10px;
+        }
+
+        .no-examinations p {
+            color: #64748B;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .error-message {
+            background: #FEF2F2;
+            border-color: #FECACA;
+        }
+
+        .error-message h3 {
+            color: #991B1B;
+        }
+
+        /* =====================================
+           FOOTER
+        ====================================== */
+
+        .footer {
+            background: white;
+            border-top: 1px solid #E2E8F0;
+            padding: 20px;
+            text-align: center;
+            color: #64748B;
+            font-size: 13px;
+        }
+
+        /* =====================================
+           TABLET RESPONSIVE
+        ====================================== */
+
+        @media (max-width: 1000px) {
+            .examination-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        /* =====================================
+           MOBILE RESPONSIVE
+        ====================================== */
+
+        @media (max-width: 650px) {
+
+            .examination-container {
+                margin: 20px auto;
+                padding: 15px;
+            }
+
+            .page-header h1 {
+                font-size: 24px;
+            }
+
+            .examination-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .examination-card {
+                padding: 20px;
+            }
+
+            .stream-banner {
+                padding: 15px;
+            }
+        }
     </style>
 </head>
 
 <body>
 
+    <!-- =====================================
+         1. STUDENT NAVIGATION
+    ====================================== -->
+
     <header class="navbar">
+
         <div class="nav-container">
-            <div class="logo">Entrance Exam Preparation System</div>
+
+            <div class="logo">
+                Entrance Exam Preparation System
+            </div>
+
             <nav class="nav-links">
-                <a href="dashboard.html">Dashboard</a>
-                <a href="subject.html">Subjects</a>
-                <a href="material.html">Materials</a>
-                <a href="Past-Exam.html">Past Exams</a>
-                <a href="Examination.html" class="active-page">Examinations</a>
-                <a href="history.html">History</a>
-                <a href="#" onclick="logoutStudent()">Logout</a>
+
+                <a href="dashboard.html">
+                    Dashboard
+                </a>
+
+                <a href="subject.html">
+                    Subjects
+                </a>
+
+                <a href="material.html">
+                    Materials
+                </a>
+
+                <a href="Past-Exam.html">
+                    Past Exams
+                </a>
+
+                <a href="Examination.html" class="active-page">
+                    Examinations
+                </a>
+
+                <a href="history.html">
+                    History
+                </a>
+
+                <a href="#" onclick="logoutStudent()">
+                    Logout
+                </a>
+
             </nav>
+
         </div>
+
     </header>
 
+
+    <!-- =====================================
+         2. MAIN EXAMINATION PAGE
+    ====================================== -->
+
     <main class="examination-container">
+
         <div class="page-header">
-            <h1 id="pageHeading">Available Examinations</h1>
-            <p>Only examinations assigned to your academic stream are shown below.</p>
-            <input type="text" id="searchExam" class="search-input" placeholder="Search examinations by title or subject...">
+
+            <h1 id="pageHeading">
+                Available Examinations
+            </h1>
+
+            <p>
+                Only examinations assigned to your academic stream
+                and registered subjects are shown below.
+            </p>
+
         </div>
-        <div class="examination-grid" id="examinationList"></div>
+
+
+        <!-- STUDENT STREAM INFORMATION -->
+
+        <div class="stream-banner">
+
+            <div class="welcome-text">
+
+                <strong>
+                    Welcome, <span id="studentName">Student</span>!
+                </strong>
+
+                <p>
+                    Available examinations are based on your registered stream.
+                </p>
+
+            </div>
+
+            <span class="stream-badge" id="studentStreamBadge">
+                Stream: Loading...
+            </span>
+
+        </div>
+
+
+        <!-- SEARCH -->
+
+        <input
+            type="text"
+            id="searchExam"
+            class="search-input"
+            placeholder="Search examinations by title or subject..."
+        >
+
+
+        <!-- EXAM SUMMARY -->
+
+        <div class="exam-summary">
+
+            <h2>Available Examinations</h2>
+
+            <span class="exam-count" id="examCount">
+                0 Examinations
+            </span>
+
+        </div>
+
+
+        <!-- EXAMINATION CARDS -->
+
+        <div class="examination-grid" id="examinationList">
+
+            <div class="no-examinations">
+
+                <h3>Loading Examinations...</h3>
+
+                <p>Please wait while examinations are loaded.</p>
+
+            </div>
+
+        </div>
+
     </main>
 
+
+    <!-- =====================================
+         3. FOOTER
+    ====================================== -->
+
     <footer class="footer">
-        <p>&copy; 2026 Entrance Exam Preparation System. All Rights Reserved.</p>
+
+        <p>
+            &copy; 2026 Entrance Exam Preparation System.
+            All Rights Reserved.
+        </p>
+
     </footer>
 
+
+    <!-- =====================================
+         4. STUDENT AUTHENTICATION
+    ====================================== -->
+
     <script src="js/auth.js"></script>
+
     <script src="js/navigation.js"></script>
 
+
+    <!-- =====================================
+         5. EXAMINATION INTEGRATION
+    ====================================== -->
+
     <script>
-        const selectedSubjectParam = new URLSearchParams(window.location.search).get("subject");
-        const examinations = JSON.parse(localStorage.getItem("examinations") || "[]");
-        const examQuestions = JSON.parse(localStorage.getItem("examQuestions") || "[]");
 
-        function getAllowedSubjects() {
-            const student = getCurrentStudent();
-            const userStream = (student && student.stream ? student.stream : "").trim().toLowerCase();
-            const allSubjects = JSON.parse(localStorage.getItem("subjects")) || [];
+        // =====================================
+        // GET PAGE ELEMENTS
+        // =====================================
 
-            return allSubjects.filter(sub => {
-                let st = (sub.stream || "").trim().toLowerCase();
-                if (!st) {
-                    const n = (sub.name || "").toLowerCase();
-                    if (["physics", "chemistry", "biology", "natural"].some(k => n.includes(k))) st = "natural science";
-                    else if (["history", "geography", "economics", "business", "social", "civics"].some(k => n.includes(k))) st = "social science";
-                    else st = "common";
-                }
-                if (userStream === "natural science") return ["natural science", "common", "both", "both streams"].includes(st);
-                if (userStream === "social science") return ["social science", "common", "both", "both streams"].includes(st);
-                return true;
-            }).map(s => (s.name || "").trim().toLowerCase());
+        const examinationList =
+            document.getElementById("examinationList");
+
+        const searchInput =
+            document.getElementById("searchExam");
+
+        const examCount =
+            document.getElementById("examCount");
+
+
+        // Subject selected from subject.html
+
+        const selectedSubjectParam =
+            new URLSearchParams(window.location.search)
+                .get("subject");
+
+
+        // =====================================
+        // SAFE LOCAL STORAGE READER
+        // =====================================
+
+        function getStorageData(key) {
+
+            try {
+
+                const data = JSON.parse(
+                    localStorage.getItem(key) || "[]"
+                );
+
+                return Array.isArray(data) ? data : [];
+
+            } catch (error) {
+
+                console.error(
+                    "Error reading storage:",
+                    key,
+                    error
+                );
+
+                return [];
+
+            }
+
         }
 
-        function displayExaminations(searchText = "") {
-            const examinationList = document.getElementById("examinationList");
-            const allowedSubjects = getAllowedSubjects();
+
+        // =====================================
+        // GET CURRENT STUDENT
+        // =====================================
+
+        function getStudentInfo() {
+
+            if (typeof getCurrentStudent !== "function") {
+                return null;
+            }
+
+            try {
+
+                return getCurrentStudent();
+
+            } catch (error) {
+
+                console.error("Student authentication error:", error);
+
+                return null;
+
+            }
+
+        }
+
+
+        // =====================================
+        // NORMALIZE STREAM
+        // =====================================
+
+        function normalizeStream(value) {
+
+            const stream = String(value || "")
+                .trim()
+                .toLowerCase();
+
+            if (
+                stream === "natural science" ||
+                stream === "naturalscience"
+            ) {
+                return "natural";
+            }
+
+            if (
+                stream === "social science" ||
+                stream === "socialscience"
+            ) {
+                return "social";
+            }
+
+            if (
+                stream === "both" ||
+                stream === "common" ||
+                stream === "both streams" ||
+                stream === "both (natural & social)"
+            ) {
+                return "both";
+            }
+
+            return "unknown";
+
+        }
+
+
+        // =====================================
+        // DETECT SUBJECT STREAM
+        // =====================================
+
+        function detectSubjectStream(subject) {
+
+            const explicitStream =
+                normalizeStream(subject.stream);
+
+            if (explicitStream !== "unknown") {
+                return explicitStream;
+            }
+
+            const name = String(subject.name || "")
+                .trim()
+                .toLowerCase();
+
+            if (
+                ["physics", "chemistry", "biology", "natural"]
+                    .some(word => name.includes(word))
+            ) {
+                return "natural";
+            }
+
+            if (
+                ["history", "geography", "economics",
+                 "business", "social", "civics"]
+                    .some(word => name.includes(word))
+            ) {
+                return "social";
+            }
+
+            return "both";
+
+        }
+
+
+        // =====================================
+        // GET SUBJECT STREAM BY NAME
+        // =====================================
+
+        function getSubjectStream(subjectName) {
+
+            const subjects = getStorageData("subjects");
+
+            const normalizedName = String(subjectName || "")
+                .trim()
+                .toLowerCase();
+
+            const foundSubject = subjects.find(subject => {
+
+                return String(subject.name || "")
+                    .trim()
+                    .toLowerCase() === normalizedName;
+
+            });
+
+            if (foundSubject) {
+                return detectSubjectStream(foundSubject);
+            }
+
+            return detectSubjectStream({
+                name: subjectName
+            });
+
+        }
+
+
+        // =====================================
+        // GET ALLOWED SUBJECTS
+        // =====================================
+
+        function getAllowedSubjects(studentStream) {
+
+            const allSubjects = getStorageData("subjects");
+
+            return allSubjects.filter(subject => {
+
+                const subjectStream =
+                    detectSubjectStream(subject);
+
+                if (subjectStream === "both") {
+                    return true;
+                }
+
+                return subjectStream === studentStream;
+
+            }).map(subject => {
+
+                return String(subject.name || "")
+                    .trim()
+                    .toLowerCase();
+
+            }).filter(Boolean);
+
+        }
+
+
+        // =====================================
+        // CHECK STREAM ACCESS
+        // =====================================
+
+        function isStreamAllowed(examStream, studentStream) {
+
+            if (
+                examStream === "unknown" ||
+                examStream === "both"
+            ) {
+                return true;
+            }
+
+            return examStream === studentStream;
+
+        }
+
+
+        // =====================================
+        // DETECT EXAM STREAM
+        // =====================================
+
+        function detectExamStream(exam) {
+
+            const explicitStream =
+                normalizeStream(exam.stream);
+
+            if (explicitStream !== "unknown") {
+                return explicitStream;
+            }
+
+            return getSubjectStream(exam.subject);
+
+        }
+
+
+        // =====================================
+        // CHECK EXAM ACCESS FOR STUDENT
+        // =====================================
+
+        function isExamAllowed(exam, studentStream, allowedSubjects) {
+
+            const examSubject =
+                String(exam.subject || "")
+                    .trim()
+                    .toLowerCase();
+
+
+            // The exam subject must belong to the student.
+
+            if (!allowedSubjects.includes(examSubject)) {
+                return false;
+            }
+
+
+            // Check the stream assigned to the exam.
+
+            const examStream = detectExamStream(exam);
+
+            if (!isStreamAllowed(examStream, studentStream)) {
+                return false;
+            }
+
+
+            return true;
+
+        }
+
+
+        // =====================================
+        // GET EXAM QUESTIONS
+        // =====================================
+
+        function getMatchingQuestions(exam) {
+
+            // Prefer questions saved directly inside the examination.
+
+            if (
+                Array.isArray(exam.questions) &&
+                exam.questions.length > 0
+            ) {
+
+                return exam.questions;
+
+            }
+
+
+            // Fallback to the global examQuestions list.
+
+            const allQuestions = getStorageData("examQuestions");
+
+            const examSubject =
+                String(exam.subject || "")
+                    .trim()
+                    .toLowerCase();
+
+            const examStream = detectExamStream(exam);
+
+
+            return allQuestions.filter(question => {
+
+                const questionSubject =
+                    String(question.subject || "")
+                        .trim()
+                        .toLowerCase();
+
+                if (questionSubject !== examSubject) {
+                    return false;
+                }
+
+                const questionStream =
+                    normalizeStream(question.stream);
+
+                if (
+                    questionStream !== "unknown" &&
+                    questionStream !== "both" &&
+                    examStream !== "both" &&
+                    questionStream !== examStream
+                ) {
+                    return false;
+                }
+
+                return true;
+
+            });
+
+        }
+
+
+        // =====================================
+        // SHOW EMPTY MESSAGE
+        // =====================================
+
+        function showMessage(title, description, isError = false) {
+
             examinationList.innerHTML = "";
 
-            if (selectedSubjectParam) {
-                document.getElementById("pageHeading").textContent = selectedSubjectParam + " - Examinations";
+            const box = document.createElement("div");
+
+            box.className = "no-examinations";
+
+            if (isError) {
+                box.classList.add("error-message");
             }
 
-            const filteredExaminations = examinations.filter(function(exam) {
-                const examSub = (exam.subject || "").trim().toLowerCase();
-                const title = (exam.title || "").toLowerCase();
-                const search = searchText.toLowerCase();
+            const heading = document.createElement("h3");
 
-                // 1. Strict Stream Check (Blocks Social Science exams for Natural Science students and vice versa)
-                if (allowedSubjects.length > 0 && !allowedSubjects.includes(examSub)) {
-                    return false;
-                }
+            heading.textContent = title;
 
-                // 2. If clicked "Take Exam" from a specific subject card
-                if (selectedSubjectParam && examSub !== selectedSubjectParam.trim().toLowerCase()) {
-                    return false;
-                }
+            const paragraph = document.createElement("p");
 
-                return title.includes(search) || examSub.includes(search);
-            });
+            paragraph.textContent = description;
 
-            if (filteredExaminations.length === 0) {
-                examinationList.innerHTML = `
-                    <div class="no-examinations">
-                        <h3>No Examinations Available for Your Stream</h3>
-                        <p>Only examinations belonging to your registered stream can be accessed.</p>
-                    </div>
-                `;
-                return;
-            }
+            box.appendChild(heading);
 
-            filteredExaminations.forEach(function(exam) {
-                const card = document.createElement("div");
-                card.className = "examination-card";
+            box.appendChild(paragraph);
 
-                const matchingQuestions = (Array.isArray(exam.questions) && exam.questions.length > 0)
-                    ? exam.questions
-                    : examQuestions.filter(q => (q.subject || "").trim().toLowerCase() === (exam.subject || "").trim().toLowerCase());
+            examinationList.appendChild(box);
 
-                card.innerHTML = `
-                    <h3>${exam.title || "Untitled Examination"}</h3>
-                    <p><strong>Subject:</strong> ${exam.subject || "Not specified"}</p>
-                    <p><strong>Duration:</strong> ${exam.duration || 0} minutes</p>
-                    <p><strong>Available Questions:</strong> ${matchingQuestions.length}</p>
-                    <p><strong>Pass Mark:</strong> ${exam.passScore || exam.passMark || 50}%</p>
-                `;
+            examCount.textContent = "0 Examinations";
 
-                const startButton = document.createElement("button");
-                startButton.className = "start-button";
-                startButton.textContent = "Start Examination";
-
-                if (matchingQuestions.length === 0) {
-                    startButton.disabled = true;
-                }
-
-                startButton.addEventListener("click", function() {
-                    const examToTake = Object.assign({}, exam, {
-                        questions: matchingQuestions.length,
-                        questionsList: matchingQuestions,
-                        passMark: exam.passScore || exam.passMark || 50
-                    });
-                    localStorage.setItem("selectedExamination", JSON.stringify(examToTake));
-                    window.location.href = "take-exam.html";
-                });
-
-                card.appendChild(startButton);
-                examinationList.appendChild(card);
-            });
         }
 
-        document.getElementById("searchExam").addEventListener("input", function() {
-            displayExaminations(this.value);
+
+        // =====================================
+        // CREATE EXAMINATION CARD
+        // =====================================
+
+        function createExamCard(exam, matchingQuestions) {
+
+            const card = document.createElement("div");
+
+            card.className = "examination-card";
+
+
+            // Exam information
+
+            const content = document.createElement("div");
+
+
+            // Stream badge
+
+            const badge = document.createElement("span");
+
+            badge.className = "exam-stream-label";
+
+            const examStream = detectExamStream(exam);
+
+            if (examStream === "natural") {
+
+                badge.textContent = "Natural Science";
+
+            } else if (examStream === "social") {
+
+                badge.textContent = "Social Science";
+
+            } else {
+
+                badge.textContent = "Common Examination";
+
+            }
+
+
+            // Exam title
+
+            const heading = document.createElement("h3");
+
+            heading.textContent =
+                exam.title || "Untitled Examination";
+
+
+            // Information fields
+
+            const information = [
+
+                ["Subject:", exam.subject || "Not specified"],
+
+                ["Duration:", (Number(exam.duration) || 0) + " minutes"],
+
+                ["Available Questions:", matchingQuestions.length],
+
+                ["Pass Mark:", (Number(
+                    exam.passScore ?? exam.passMark ?? 50
+                )) + "%"]
+
+            ];
+
+
+            content.appendChild(badge);
+
+            content.appendChild(heading);
+
+
+            information.forEach(item => {
+
+                const paragraph = document.createElement("p");
+
+                const label = document.createElement("strong");
+
+                label.textContent = item[0] + " ";
+
+                paragraph.appendChild(label);
+
+                paragraph.appendChild(
+                    document.createTextNode(String(item[1]))
+                );
+
+                content.appendChild(paragraph);
+
+            });
+
+
+            // Start Exam button
+
+            const startButton = document.createElement("button");
+
+            startButton.type = "button";
+
+            startButton.className = "start-button";
+
+            startButton.textContent = "Start Examination";
+
+
+            if (matchingQuestions.length === 0) {
+
+                startButton.disabled = true;
+
+                startButton.textContent = "No Questions Available";
+
+            }
+
+
+            startButton.addEventListener("click", function() {
+
+                startExamination(exam, matchingQuestions);
+
+            });
+
+
+            card.appendChild(content);
+
+            card.appendChild(startButton);
+
+            return card;
+
+        }
+
+
+        // =====================================
+        // START EXAMINATION
+        // =====================================
+
+        function startExamination(exam, matchingQuestions) {
+
+            if (!matchingQuestions || matchingQuestions.length === 0) {
+
+                alert("This examination has no available questions.");
+
+                return;
+
+            }
+
+
+            const examToTake = Object.assign({}, exam, {
+
+                questions: matchingQuestions.length,
+
+                questionsList: matchingQuestions,
+
+                passMark: Number(
+                    exam.passScore ?? exam.passMark ?? 50
+                )
+
+            });
+
+
+            try {
+
+                localStorage.setItem(
+                    "selectedExamination",
+                    JSON.stringify(examToTake)
+                );
+
+                window.location.href = "take-exam.html";
+
+            } catch (error) {
+
+                console.error("Error starting examination:", error);
+
+                alert("Unable to start the examination. Please try again.");
+
+            }
+
+        }
+
+
+        // =====================================
+        // DISPLAY EXAMINATIONS
+        // =====================================
+
+        function displayExaminations() {
+
+            const student = getStudentInfo();
+
+
+            // Check student authentication.
+
+            if (!student) {
+
+                showMessage(
+                    "Student Login Required",
+                    "Please log in using your student account to access examinations.",
+                    true
+                );
+
+                return;
+
+            }
+
+
+            // Student information.
+
+            const studentStream =
+                normalizeStream(student.stream);
+
+            const studentName =
+                student.fullName || student.name || "Student";
+
+
+            document.getElementById("studentName").textContent =
+                studentName;
+
+            document.getElementById("studentStreamBadge")
+                .textContent =
+                "Stream: " + (student.stream || "Not specified");
+
+
+            // Get student subjects.
+
+            const allowedSubjects =
+                getAllowedSubjects(studentStream);
+
+
+            // Get examinations from Admin.
+
+            const allExaminations =
+                getStorageData("examinations");
+
+
+            // Search value.
+
+            const searchText =
+                searchInput.value.trim().toLowerCase();
+
+
+            // Selected subject from subject.html.
+
+            const selectedSubject =
+                String(selectedSubjectParam || "")
+                    .trim()
+                    .toLowerCase();
+
+
+            examinationList.innerHTML = "";
+
+
+            // Filter examinations.
+
+            const filteredExaminations = allExaminations.filter(exam => {
+
+                const examSubject =
+                    String(exam.subject || "")
+                        .trim()
+                        .toLowerCase();
+
+                const examTitle =
+                    String(exam.title || "")
+                        .toLowerCase();
+
+
+                // Check stream and subject permission.
+
+                if (
+                    !isExamAllowed(
+                        exam,
+                        studentStream,
+                        allowedSubjects
+                    )
+                ) {
+                    return false;
+                }
+
+
+                // Check the selected subject.
+
+                if (
+                    selectedSubject &&
+                    examSubject !== selectedSubject
+                ) {
+                    return false;
+                }
+
+
+                // Search by title or subject.
+
+                return (
+                    examTitle.includes(searchText) ||
+                    examSubject.includes(searchText)
+                );
+
+            });
+
+
+            // Update heading.
+
+            if (selectedSubjectParam) {
+
+                document.getElementById("pageHeading").textContent =
+                    selectedSubjectParam + " - Examinations";
+
+            } else {
+
+                document.getElementById("pageHeading")
+                    .textContent = "Available Examinations";
+
+            }
+
+
+            // Update count.
+
+            examCount.textContent =
+                filteredExaminations.length +
+                (filteredExaminations.length === 1
+                    ? " Examination"
+                    : " Examinations");
+
+
+            // No examinations.
+
+            if (filteredExaminations.length === 0) {
+
+                showMessage(
+                    "No Examinations Available for Your Stream",
+                    "Examinations created by the administrator for your registered subjects will appear here."
+                );
+
+                return;
+
+            }
+
+
+            // Display examination cards.
+
+            filteredExaminations.forEach(exam => {
+
+                const questions =
+                    getMatchingQuestions(exam);
+
+                const card = createExamCard(
+                    exam,
+                    questions
+                );
+
+                examinationList.appendChild(card);
+
+            });
+
+        }
+
+
+        // =====================================
+        // SEARCH EVENT
+        // =====================================
+
+        searchInput.addEventListener("input", function() {
+
+            displayExaminations();
+
         });
 
+
+        // =====================================
+        // LISTEN FOR ADMIN UPDATES
+        // =====================================
+
+        window.addEventListener("storage", function(event) {
+
+            if (
+                event.key === "examinations" ||
+                event.key === "examQuestions" ||
+                event.key === "subjects"
+            ) {
+
+                displayExaminations();
+
+            }
+
+        });
+
+
+        // =====================================
+        // REFRESH WHEN PAGE GETS FOCUS
+        // =====================================
+
+        window.addEventListener("focus", function() {
+
+            displayExaminations();
+
+        });
+
+
+        // =====================================
+        // REFRESH WHEN PAGE BECOMES VISIBLE
+        // =====================================
+
+        document.addEventListener("visibilitychange", function() {
+
+            if (!document.hidden) {
+
+                displayExaminations();
+
+            }
+
+        });
+
+
+        // =====================================
+        // INITIALIZE PAGE
+        // =====================================
+
         displayExaminations();
+
     </script>
+
 </body>
 </html>

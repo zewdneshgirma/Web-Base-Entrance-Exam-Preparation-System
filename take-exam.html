@@ -40,6 +40,11 @@
             margin-bottom: 25px;
         }
 
+        .timer.warning {
+            background: #FEE2E2;
+            color: #B91C1C;
+        }
+
         .question-card {
             background: white;
             padding: 22px;
@@ -142,7 +147,7 @@
                 <p id="totalQuestionText"></p>
             </div>
 
-            <div class="timer">
+            <div class="timer" id="timerBox">
                 Time Remaining:
                 <span id="timeRemaining">00:00</span>
             </div>
@@ -178,10 +183,12 @@
     </footer>
 
 
-    <!-- Examination JavaScript -->
     <script>
 
-        // Get current student
+        // =====================================
+        // 1. GET STUDENT INFORMATION
+        // =====================================
+
         function getStudent() {
 
             try {
@@ -191,11 +198,13 @@
             } catch (error) {
                 return null;
             }
-
         }
 
 
-        // Get selected examination
+        // =====================================
+        // 2. GET SELECTED EXAMINATION
+        // =====================================
+
         let selectedExam = null;
 
         try {
@@ -207,10 +216,14 @@
         }
 
 
-        // Get all questions
+        // =====================================
+        // 3. GET GLOBAL EXAM QUESTIONS
+        // =====================================
+
         let allQuestions = [];
 
         try {
+
             allQuestions = JSON.parse(
                 localStorage.getItem("examQuestions") || "[]"
             );
@@ -227,27 +240,125 @@
         const student = getStudent();
 
         let questions = [];
+
         let remainingSeconds = 0;
+
         let timerInterval = null;
+
         let submitted = false;
 
 
-        const examMessage = document.getElementById("examMessage");
-        const examContent = document.getElementById("examContent");
+        const examMessage =
+            document.getElementById("examMessage");
+
+        const examContent =
+            document.getElementById("examContent");
 
 
-        // Display error message
+        // =====================================
+        // 4. DISPLAY MESSAGE
+        // =====================================
+
         function showMessage(message) {
 
             examMessage.style.display = "block";
+
             examMessage.textContent = message;
 
             examContent.style.display = "none";
-
         }
 
 
-        // Validate selected examination
+        // =====================================
+        // 5. GET QUESTIONS FOR SELECTED EXAM
+        // =====================================
+
+        function getExamQuestions() {
+
+            // First priority: questionsList passed
+            // from the Student Examinations page.
+
+            if (
+                selectedExam &&
+                Array.isArray(selectedExam.questionsList) &&
+                selectedExam.questionsList.length > 0
+            ) {
+                return selectedExam.questionsList;
+            }
+
+
+            // Second priority: questions stored
+            // directly inside the selected exam.
+
+            if (
+                selectedExam &&
+                Array.isArray(selectedExam.questions) &&
+                selectedExam.questions.length > 0
+            ) {
+                return selectedExam.questions;
+            }
+
+
+            // Third priority: match questions
+            // using the exact examination ID.
+
+            if (selectedExam && selectedExam.id) {
+
+                return allQuestions.filter(function(question) {
+
+                    return (
+                        String(question.examinationId) ===
+                            String(selectedExam.id) ||
+
+                        String(question.examId) ===
+                            String(selectedExam.id)
+                    );
+
+                });
+            }
+
+            return [];
+        }
+
+
+        // =====================================
+        // 6. VALIDATE QUESTIONS
+        // =====================================
+
+        function validateQuestions(questionList) {
+
+            if (!Array.isArray(questionList)) {
+                return [];
+            }
+
+            return questionList.filter(function(question) {
+
+                if (!question || !question.question || !question.options) {
+                    return false;
+                }
+
+                const options = question.options;
+
+                const answer = String(question.answer || "")
+                    .trim()
+                    .toUpperCase();
+
+                return (
+                    options.A &&
+                    options.B &&
+                    options.C &&
+                    options.D &&
+                    ["A", "B", "C", "D"].includes(answer)
+                );
+
+            });
+        }
+
+
+        // =====================================
+        // 7. INITIALIZE EXAMINATION
+        // =====================================
+
         if (!selectedExam) {
 
             showMessage(
@@ -256,53 +367,20 @@
 
         } else if (!student) {
 
-            showMessage("Student information is not available. Please login.");
+            showMessage(
+                "Student information is not available. Please login again."
+            );
 
         } else {
 
-            // Filter questions by examination subject
-            const subjectQuestions = allQuestions.filter(function(question) {
+            const examQuestions = getExamQuestions();
 
-                return (
-                    (question.subject || "").toLowerCase() ===
-                    (selectedExam.subject || "").toLowerCase()
-                );
-
-            });
-
-
-            // Get required question count
-            const requestedCount = Number(selectedExam.questions) || 0;
-
-            // Use available questions
-            questions = subjectQuestions.slice(0, requestedCount);
-
-
-            // Validate questions
-            const validQuestions = questions.filter(function(question) {
-
-                return (
-                    question.question &&
-                    question.options &&
-                    question.options.A &&
-                    question.options.B &&
-                    question.options.C &&
-                    question.options.D &&
-                    ["A", "B", "C", "D"].includes(
-                        String(question.answer).toUpperCase()
-                    )
-                );
-
-            });
-
-
-            questions = validQuestions;
-
+            questions = validateQuestions(examQuestions);
 
             if (questions.length === 0) {
 
                 showMessage(
-                    "No valid questions are available for this examination. Please contact the administrator."
+                    "No valid questions were found for this examination. Please contact the administrator."
                 );
 
             } else {
@@ -310,11 +388,13 @@
                 startExamPage();
 
             }
-
         }
 
 
-        // Start examination page
+        // =====================================
+        // 8. START EXAMINATION PAGE
+        // =====================================
+
         function startExamPage() {
 
             examContent.style.display = "block";
@@ -326,10 +406,12 @@
                 "Subject: " + (selectedExam.subject || "Not specified");
 
             document.getElementById("studentName").textContent =
-                "Student: " + (student.fullName || student.name || "Student");
+                "Student: " +
+                (student.fullName || student.name || "Student");
 
             document.getElementById("totalQuestionText").textContent =
                 "Total Questions: " + questions.length;
+
 
             document.getElementById("progressText").textContent =
                 "Please answer all questions and submit your examination.";
@@ -338,14 +420,21 @@
             displayQuestions();
 
 
-            // Set examination duration
+            // Get duration from Admin examination.
+
             const duration = Number(selectedExam.duration) || 30;
 
             remainingSeconds = duration * 60;
 
             updateTimer();
 
+
             timerInterval = setInterval(function() {
+
+                if (submitted) {
+                    clearInterval(timerInterval);
+                    return;
+                }
 
                 remainingSeconds--;
 
@@ -355,18 +444,19 @@
 
                     clearInterval(timerInterval);
 
-                    
+                    alert("Time is over! Your examination will be submitted automatically.");
 
                     submitExam(true);
-
                 }
 
             }, 1000);
-
         }
 
 
-        // Display questions
+        // =====================================
+        // 9. DISPLAY QUESTIONS AND OPTIONS
+        // =====================================
+
         function displayQuestions() {
 
             const container =
@@ -385,25 +475,31 @@
                 const heading = document.createElement("h3");
 
                 heading.textContent =
-                    "Question " + (index + 1) + ": " + question.question;
+                    "Question " + (index + 1) + ": " +
+                    question.question;
 
                 card.appendChild(heading);
 
 
-                // Display options A, B, C, D
+                // Display options A, B, C and D.
+
                 ["A", "B", "C", "D"].forEach(function(optionKey) {
 
                     const label = document.createElement("label");
 
                     label.className = "option";
 
+
                     const radio = document.createElement("input");
 
                     radio.type = "radio";
+
                     radio.name = "question" + index;
+
                     radio.value = optionKey;
 
                     radio.addEventListener("change", updateProgress);
+
 
                     label.appendChild(radio);
 
@@ -421,11 +517,13 @@
                 container.appendChild(card);
 
             });
-
         }
 
 
-        // Update answered question count
+        // =====================================
+        // 10. UPDATE ANSWERED QUESTION COUNT
+        // =====================================
+
         function updateProgress() {
 
             let answered = 0;
@@ -442,32 +540,48 @@
 
             });
 
+
             document.getElementById("progressText").textContent =
                 "Answered: " + answered + " / " + questions.length;
-
         }
 
 
-        // Update timer
+        // =====================================
+        // 11. UPDATE TIMER
+        // =====================================
+
         function updateTimer() {
 
             const minutes = Math.floor(remainingSeconds / 60);
 
             const seconds = remainingSeconds % 60;
 
+
             document.getElementById("timeRemaining").textContent =
                 String(minutes).padStart(2, "0") + ":" +
                 String(seconds).padStart(2, "0");
 
+
+            const timerBox = document.getElementById("timerBox");
+
+            if (remainingSeconds <= 60) {
+                timerBox.classList.add("warning");
+            } else {
+                timerBox.classList.remove("warning");
+            }
         }
 
 
-        // Submit examination
+        // =====================================
+        // 12. SUBMIT EXAMINATION
+        // =====================================
+
         function submitExam(autoSubmit = false) {
 
             if (submitted) {
                 return;
             }
+
 
             if (!autoSubmit) {
 
@@ -478,7 +592,6 @@
                 if (!confirmation) {
                     return;
                 }
-
             }
 
 
@@ -486,67 +599,96 @@
 
             clearInterval(timerInterval);
 
+
             document.getElementById("submitButton").disabled = true;
 
 
             let score = 0;
+
             let answered = 0;
 
             const answers = [];
 
 
-            // Check student answers
+            // Check student answers.
+
             questions.forEach(function(question, index) {
 
                 const selected = document.querySelector(
                     'input[name="question' + index + '"]:checked'
                 );
 
-                const studentAnswer = selected ? selected.value : "";
+
+                const studentAnswer = selected
+                    ? selected.value
+                    : "";
+
 
                 const correctAnswer =
-                    String(question.answer).toUpperCase();
+                    String(question.answer).trim().toUpperCase();
+
 
                 if (studentAnswer !== "") {
                     answered++;
                 }
 
+
                 if (studentAnswer === correctAnswer) {
                     score++;
                 }
 
+
                 answers.push({
-                    questionId: question.id,
+
+                    questionId: question.id || "",
+
                     question: question.question,
+
                     studentAnswer: studentAnswer,
+
                     correctAnswer: correctAnswer
+
                 });
 
             });
 
 
-            // Calculate percentage
+            // Calculate score percentage.
+
             const total = questions.length;
 
             const percentage = total > 0
                 ? (score / total) * 100
                 : 0;
 
-            const passMark = Number(selectedExam.passMark) || 50;
+
+            // Accept passMark or passScore from Admin.
+
+            const passMark = Number(
+                selectedExam.passMark !== undefined
+                    ? selectedExam.passMark
+                    : selectedExam.passScore
+            ) || 50;
+
 
             const status = percentage >= passMark
                 ? "Passed"
                 : "Failed";
 
 
-            // Create examination result
+            // =====================================
+            // 13. CREATE EXAM RESULT
+            // =====================================
+
             const attempt = {
 
                 id: Date.now(),
 
-                title: selectedExam.title,
+                examinationId: selectedExam.id || "",
 
-                subject: selectedExam.subject,
+                title: selectedExam.title || "Examination",
+
+                subject: selectedExam.subject || "",
 
                 studentName:
                     student.fullName || student.name || "Student",
@@ -565,15 +707,21 @@
 
                 status: status,
 
+                answers: answers,
+
                 date: new Date().toLocaleString()
 
             };
 
 
-            // Save examination history
+            // =====================================
+            // 14. SAVE EXAMINATION HISTORY
+            // =====================================
+
             let examHistory = [];
 
             try {
+
                 examHistory = JSON.parse(
                     localStorage.getItem("examHistory") || "[]"
                 );
@@ -583,10 +731,14 @@
                 }
 
             } catch (error) {
+
                 examHistory = [];
+
             }
 
+
             examHistory.push(attempt);
+
 
             localStorage.setItem(
                 "examHistory",
@@ -594,7 +746,10 @@
             );
 
 
-            // Save result information
+            // =====================================
+            // 15. SAVE RESULT INFORMATION
+            // =====================================
+
             localStorage.setItem(
                 "examAttemptId",
                 String(attempt.id)
@@ -641,13 +796,18 @@
             );
 
 
-            // Go to result page
-            window.location.href = "result.html";
+            // =====================================
+            // 16. GO TO RESULT PAGE
+            // =====================================
 
+            window.location.href = "result.html";
         }
 
 
-        // Form submission
+        // =====================================
+        // 17. FORM SUBMISSION
+        // =====================================
+
         document.getElementById("examForm")
             .addEventListener("submit", function(event) {
 

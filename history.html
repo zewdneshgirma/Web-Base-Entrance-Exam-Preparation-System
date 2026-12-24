@@ -96,7 +96,6 @@
 
 <body>
 
-    <!-- Navigation Bar -->
     <header class="navbar">
         <div class="nav-container">
 
@@ -118,7 +117,6 @@
     </header>
 
 
-    <!-- Examination History -->
     <main class="history-container">
 
         <div class="history-header">
@@ -158,9 +156,7 @@
                     </tr>
                 </thead>
 
-                <tbody id="historyTableBody">
-
-                </tbody>
+                <tbody id="historyTableBody"></tbody>
 
             </table>
 
@@ -181,7 +177,6 @@
     </main>
 
 
-    <!-- Footer -->
     <footer class="footer">
         <p>
             &copy; 2026 Entrance Exam Preparation System.
@@ -190,24 +185,32 @@
     </footer>
 
 
-    <!-- History JavaScript -->
     <script>
 
-        // Get current student
+        // =====================================
+        // 1. GET CURRENT STUDENT
+        // =====================================
+
         function getCurrentStudentInfo() {
 
             try {
+
                 return JSON.parse(
                     localStorage.getItem("currentStudent") || "null"
                 );
-            } catch (error) {
-                return null;
-            }
 
+            } catch (error) {
+
+                return null;
+
+            }
         }
 
 
-        // Get examination history
+        // =====================================
+        // 2. GET EXAM HISTORY
+        // =====================================
+
         function getExamHistory() {
 
             try {
@@ -223,11 +226,13 @@
                 return [];
 
             }
-
         }
 
 
-        // Display current student's history
+        // =====================================
+        // 3. DISPLAY STUDENT HISTORY
+        // =====================================
+
         function displayHistory() {
 
             const student = getCurrentStudentInfo();
@@ -244,30 +249,49 @@
             tableBody.innerHTML = "";
 
 
-            if (!student || !student.email) {
+            if (!student) {
 
                 emptyMessage.style.display = "block";
 
                 emptyMessage.textContent =
-                    "Student email is not available. Please login again.";
+                    "Student information is not available. Please login again.";
 
                 clearButton.disabled = true;
 
                 return;
-
             }
+
+
+            const studentEmail = String(student.email || "")
+                .trim()
+                .toLowerCase();
+
+            const studentName = String(
+                student.fullName || student.name || ""
+            ).trim().toLowerCase();
 
 
             const allHistory = getExamHistory();
 
 
-            // Filter history by current student's email
+            // Match current student's records.
+
             const myHistory = allHistory.filter(function(attempt) {
 
-                return (
-                    (attempt.studentEmail || "").toLowerCase() ===
-                    student.email.toLowerCase()
-                );
+                const emailMatch =
+                    studentEmail &&
+                    String(attempt.studentEmail || "")
+                        .trim()
+                        .toLowerCase() === studentEmail;
+
+                const nameMatch =
+                    !studentEmail &&
+                    studentName &&
+                    String(attempt.studentName || "")
+                        .trim()
+                        .toLowerCase() === studentName;
+
+                return emailMatch || nameMatch;
 
             });
 
@@ -279,7 +303,6 @@
                 clearButton.disabled = true;
 
                 return;
-
             }
 
 
@@ -288,10 +311,19 @@
             clearButton.disabled = false;
 
 
-            // Display latest attempts first
-            myHistory.reverse().forEach(function(attempt, index) {
+            // Latest examination first.
+
+            myHistory.sort(function(a, b) {
+
+                return Number(b.id || 0) - Number(a.id || 0);
+
+            });
+
+
+            myHistory.forEach(function(attempt, index) {
 
                 const row = document.createElement("tr");
+
 
                 const values = [
 
@@ -301,7 +333,7 @@
 
                     attempt.subject || "Not specified",
 
-                    (attempt.score || 0) + " / " + (attempt.total || 0),
+                    (attempt.score ?? 0) + " / " + (attempt.total ?? 0),
 
                     (Number(attempt.percentage) || 0) + "%",
 
@@ -318,11 +350,14 @@
 
                     cell.textContent = value;
 
+
                     if (cellIndex === 5) {
 
                         if (value === "Passed") {
                             cell.className = "passed";
-                        } else if (value === "Failed") {
+                        }
+
+                        if (value === "Failed") {
                             cell.className = "failed";
                         }
 
@@ -340,13 +375,15 @@
         }
 
 
-        // Clear only current student's history
+        // =====================================
+        // 4. CLEAR CURRENT STUDENT HISTORY
+        // =====================================
+
         function clearMyHistory() {
 
             const student = getCurrentStudentInfo();
 
-            if (!student || !student.email) {
-                
+            if (!student) {
                 return;
             }
 
@@ -360,16 +397,36 @@
             }
 
 
+            const studentEmail = String(student.email || "")
+                .trim()
+                .toLowerCase();
+
+            const studentName = String(
+                student.fullName || student.name || ""
+            ).trim().toLowerCase();
+
+
             const allHistory = getExamHistory();
 
 
-            // Keep other students' records
+            // Keep other students' records.
+
             const remainingHistory = allHistory.filter(function(attempt) {
 
-                return (
-                    (attempt.studentEmail || "").toLowerCase() !==
-                    student.email.toLowerCase()
-                );
+                const emailMatch =
+                    studentEmail &&
+                    String(attempt.studentEmail || "")
+                        .trim()
+                        .toLowerCase() === studentEmail;
+
+                const nameMatch =
+                    !studentEmail &&
+                    studentName &&
+                    String(attempt.studentName || "")
+                        .trim()
+                        .toLowerCase() === studentName;
+
+                return !(emailMatch || nameMatch);
 
             });
 
@@ -380,23 +437,23 @@
             );
 
 
-            
-
             displayHistory();
 
         }
 
 
-        // Load history when page opens
+        // =====================================
+        // 5. LOAD HISTORY
+        // =====================================
+
         displayHistory();
+
 
     </script>
 
 
-    <!-- Student Authentication Script -->
     <script src="js/auth.js"></script>
 
-    <!-- Navigation Script -->
     <script src="js/navigation.js"></script>
 
 </body>
