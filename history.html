@@ -11,6 +11,11 @@
     <link rel="stylesheet" href="style.css">
 
     <style>
+
+        /* =====================================
+           HISTORY CONTAINER
+        ====================================== */
+
         .history-container {
             max-width: 1100px;
             margin: 40px auto;
@@ -26,6 +31,45 @@
             margin-bottom: 25px;
         }
 
+        /* =====================================
+           SUMMARY STATISTICS CARDS
+        ====================================== */
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit,
+                minmax(220px, 1fr)
+            );
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 18px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid #162B4D;
+        }
+
+        .summary-card h3 {
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .summary-card p {
+            font-size: 24px;
+            font-weight: bold;
+            color: #162B4D;
+            margin: 0;
+        }
+
+        /* =====================================
+           HISTORY TABLE
+        ====================================== */
+
         .history-table-wrapper {
             overflow-x: auto;
             background: white;
@@ -40,7 +84,8 @@
             min-width: 750px;
         }
 
-        th, td {
+        th,
+        td {
             padding: 14px;
             text-align: left;
             border-bottom: 1px solid #E5E7EB;
@@ -65,6 +110,10 @@
             font-weight: bold;
         }
 
+        /* =====================================
+           EMPTY MESSAGE
+        ====================================== */
+
         .empty-message {
             background: #E8F0FE;
             padding: 25px;
@@ -72,6 +121,10 @@
             text-align: center;
             margin-top: 20px;
         }
+
+        /* =====================================
+           CLEAR HISTORY BUTTON
+        ====================================== */
 
         .clear-button {
             background: #DC2626;
@@ -91,13 +144,48 @@
             background: #999;
             cursor: not-allowed;
         }
+
+        /* =====================================
+           MOBILE RESPONSIVE
+        ====================================== */
+
+        @media (max-width: 768px) {
+
+            .history-container {
+                margin: 20px auto;
+                padding: 15px;
+            }
+
+            .history-container h1 {
+                font-size: 24px;
+            }
+
+            .summary-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .history-table-wrapper {
+                padding: 10px;
+            }
+
+            .clear-button {
+                width: 100%;
+            }
+
+        }
+
     </style>
+
 </head>
 
 <body>
 
-    <!-- Navigation Bar -->
+    <!-- =====================================
+         NAVIGATION BAR
+    ====================================== -->
+
     <header class="navbar">
+
         <div class="nav-container">
 
             <div class="logo">
@@ -105,20 +193,36 @@
             </div>
 
             <nav class="nav-links">
+
                 <a href="dashboard.html">Dashboard</a>
+
                 <a href="subject.html">Subjects</a>
+
                 <a href="material.html">Materials</a>
+
                 <a href="Past-Exam.html">Past Exams</a>
+
                 <a href="Examination.html">Examinations</a>
-                <a href="history.html">History</a>
-                <a href="#" onclick="logoutStudent()">Logout</a>
+
+                <a href="history.html" class="active-page">
+                    History
+                </a>
+
+                <a href="#" onclick="logoutStudent(); return false;">
+                    Logout
+                </a>
+
             </nav>
 
         </div>
+
     </header>
 
 
-    <!-- Examination History -->
+    <!-- =====================================
+         EXAMINATION HISTORY
+    ====================================== -->
+
     <main class="history-container">
 
         <div class="history-header">
@@ -133,30 +237,84 @@
         </div>
 
 
+        <!-- =====================================
+             SUMMARY STATISTICS
+        ====================================== -->
+
+        <div class="summary-cards" id="summaryCards">
+
+            <div class="summary-card">
+
+                <h3>Total Exams Taken</h3>
+
+                <p id="totalExamsCount">0</p>
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <h3>Average Score</h3>
+
+                <p id="averageScoreText">0%</p>
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <h3>Exams Passed</h3>
+
+                <p id="passedExamsCount">0</p>
+
+            </div>
+
+        </div>
+
+
+        <!-- CLEAR HISTORY BUTTON -->
+
         <button
             type="button"
             class="clear-button"
             id="clearHistoryButton"
             onclick="clearMyHistory()">
+
             Clear My History
+
         </button>
 
+
+        <!-- =====================================
+             HISTORY TABLE
+        ====================================== -->
 
         <div class="history-table-wrapper">
 
             <table>
 
                 <thead>
+
                     <tr>
+
                         <th>No.</th>
+
                         <th>Exam Title</th>
+
                         <th>Subject</th>
+
                         <th>Score</th>
+
                         <th>Percentage</th>
+
                         <th>Status</th>
+
                         <th>Date</th>
+
                     </tr>
+
                 </thead>
+
 
                 <tbody id="historyTableBody">
 
@@ -167,7 +325,14 @@
         </div>
 
 
-        <div id="emptyMessage" class="empty-message" style="display:none;">
+        <!-- =====================================
+             EMPTY MESSAGE
+        ====================================== -->
+
+        <div
+            id="emptyMessage"
+            class="empty-message"
+            style="display:none;">
 
             <h3>No Examination History Found</h3>
 
@@ -181,33 +346,56 @@
     </main>
 
 
-    <!-- Footer -->
+    <!-- =====================================
+         FOOTER
+    ====================================== -->
+
     <footer class="footer">
+
         <p>
             &copy; 2026 Entrance Exam Preparation System.
             All Rights Reserved.
         </p>
+
     </footer>
 
 
-    <!-- History JavaScript -->
+    <!-- =====================================
+         HISTORY JAVASCRIPT
+    ====================================== -->
+
     <script>
 
-        // Get current student
+        /* =====================================
+           GET CURRENT STUDENT
+        ====================================== */
+
         function getCurrentStudentInfo() {
 
             try {
+
                 return JSON.parse(
                     localStorage.getItem("currentStudent") || "null"
                 );
+
             } catch (error) {
+
+                console.error(
+                    "Error getting current student:",
+                    error
+                );
+
                 return null;
+
             }
 
         }
 
 
-        // Get examination history
+        /* =====================================
+           GET EXAMINATION HISTORY
+        ====================================== */
+
         function getExamHistory() {
 
             try {
@@ -220,6 +408,11 @@
 
             } catch (error) {
 
+                console.error(
+                    "Error loading examination history:",
+                    error
+                );
+
                 return [];
 
             }
@@ -227,7 +420,62 @@
         }
 
 
-        // Display current student's history
+        /* =====================================
+           UPDATE SUMMARY STATISTICS
+        ====================================== */
+
+        function updateSummaryCards(myHistory) {
+
+            const totalExams = myHistory.length;
+
+            let totalPercentage = 0;
+
+            let passedCount = 0;
+
+
+            myHistory.forEach(function(attempt) {
+
+                totalPercentage +=
+                    Number(attempt.percentage) || 0;
+
+                if (
+                    String(attempt.status || "").toLowerCase()
+                    === "passed"
+                ) {
+
+                    passedCount++;
+
+                }
+
+            });
+
+
+            const averageScore = totalExams > 0
+                ? Math.round(totalPercentage / totalExams)
+                : 0;
+
+
+            document.getElementById(
+                "totalExamsCount"
+            ).textContent = totalExams;
+
+
+            document.getElementById(
+                "averageScoreText"
+            ).textContent = averageScore + "%";
+
+
+            document.getElementById(
+                "passedExamsCount"
+            ).textContent = passedCount;
+
+        }
+
+
+        /* =====================================
+           DISPLAY CURRENT STUDENT HISTORY
+        ====================================== */
+
         function displayHistory() {
 
             const student = getCurrentStudentInfo();
@@ -241,40 +489,75 @@
             const clearButton =
                 document.getElementById("clearHistoryButton");
 
+
+            // Clear previous table rows
+
             tableBody.innerHTML = "";
 
+
+            // Check student login
 
             if (!student || !student.email) {
 
                 emptyMessage.style.display = "block";
 
-                emptyMessage.textContent =
-                    "Student email is not available. Please login again.";
+                emptyMessage.innerHTML = `
+                    <h3>Student Login Required</h3>
+                    <p>
+                        Student email is not available.
+                        Please login again.
+                    </p>
+                `;
 
                 clearButton.disabled = true;
+
+                updateSummaryCards([]);
 
                 return;
 
             }
 
+
+            // Get all examination history
 
             const allHistory = getExamHistory();
 
 
             // Filter history by current student's email
+
+            const studentEmail =
+                String(student.email).trim().toLowerCase();
+
+
             const myHistory = allHistory.filter(function(attempt) {
 
                 return (
-                    (attempt.studentEmail || "").toLowerCase() ===
-                    student.email.toLowerCase()
+                    String(attempt.studentEmail || "")
+                    .trim()
+                    .toLowerCase() === studentEmail
                 );
 
             });
 
 
+            // Update statistics
+
+            updateSummaryCards(myHistory);
+
+
+            // Check whether history exists
+
             if (myHistory.length === 0) {
 
                 emptyMessage.style.display = "block";
+
+                emptyMessage.innerHTML = `
+                    <h3>No Examination History Found</h3>
+                    <p>
+                        You have not completed any examinations yet.
+                        Start an examination to see your results here.
+                    </p>
+                `;
 
                 clearButton.disabled = true;
 
@@ -282,6 +565,8 @@
 
             }
 
+
+            // Show history
 
             emptyMessage.style.display = "none";
 
@@ -289,9 +574,17 @@
 
 
             // Display latest attempts first
-            myHistory.reverse().forEach(function(attempt, index) {
+            // Use a copy to avoid modifying original history.
+
+            const sortedHistory = [...myHistory].reverse();
+
+
+            sortedHistory.forEach(function(attempt, index) {
 
                 const row = document.createElement("tr");
+
+
+                // Create table values
 
                 const values = [
 
@@ -301,7 +594,8 @@
 
                     attempt.subject || "Not specified",
 
-                    (attempt.score || 0) + " / " + (attempt.total || 0),
+                    (attempt.score ?? 0) + " / " +
+                    (attempt.total ?? 0),
 
                     (Number(attempt.percentage) || 0) + "%",
 
@@ -312,21 +606,34 @@
                 ];
 
 
+                // Create table cells
+
                 values.forEach(function(value, cellIndex) {
 
                     const cell = document.createElement("td");
 
                     cell.textContent = value;
 
+
+                    // Apply status colors
+
                     if (cellIndex === 5) {
 
-                        if (value === "Passed") {
+                        const status =
+                            String(value).toLowerCase();
+
+                        if (status === "passed") {
+
                             cell.className = "passed";
-                        } else if (value === "Failed") {
+
+                        } else if (status === "failed") {
+
                             cell.className = "failed";
+
                         }
 
                     }
+
 
                     row.appendChild(cell);
 
@@ -340,64 +647,139 @@
         }
 
 
-        // Clear only current student's history
+        /* =====================================
+           CLEAR CURRENT STUDENT HISTORY
+        ====================================== */
+
         function clearMyHistory() {
 
             const student = getCurrentStudentInfo();
 
+
+            // Check student
+
             if (!student || !student.email) {
-                
+
+                alert(
+                    "Student information not found. Please login again."
+                );
+
                 return;
+
             }
 
 
+            // Confirm deletion
+
             const confirmation = confirm(
                 "Are you sure you want to clear your examination history?"
+            );
+
+
+            if (!confirmation) {
+
+                return;
+
+            }
+
+
+            // Get all history
+
+            const allHistory = getExamHistory();
+
+
+            // Keep other students' records
+
+            const studentEmail =
+                String(student.email).trim().toLowerCase();
+
+
+            const remainingHistory = allHistory.filter(
+                function(attempt) {
+
+                    return (
+                        String(attempt.studentEmail || "")
+                        .trim()
+                        .toLowerCase() !== studentEmail
+                    );
+
+                }
+            );
+
+
+            // Save remaining history
+
+            try {
+
+                localStorage.setItem(
+                    "examHistory",
+                    JSON.stringify(remainingHistory)
+                );
+
+            } catch (error) {
+
+                console.error(
+                    "Error clearing history:",
+                    error
+                );
+
+                alert(
+                    "Unable to clear history. Please try again."
+                );
+
+                return;
+
+            }
+
+
+            // Refresh history page
+
+            displayHistory();
+
+
+            alert(
+                "Your examination history has been cleared successfully."
+            );
+
+        }
+
+
+        /* =====================================
+           STUDENT LOGOUT
+        ====================================== */
+
+        function logoutStudent() {
+
+            const confirmation = confirm(
+                "Are you sure you want to logout?"
             );
 
             if (!confirmation) {
                 return;
             }
 
+            localStorage.removeItem("currentStudent");
 
-            const allHistory = getExamHistory();
-
-
-            // Keep other students' records
-            const remainingHistory = allHistory.filter(function(attempt) {
-
-                return (
-                    (attempt.studentEmail || "").toLowerCase() !==
-                    student.email.toLowerCase()
-                );
-
-            });
-
-
-            localStorage.setItem(
-                "examHistory",
-                JSON.stringify(remainingHistory)
-            );
-
-
-            
-
-            displayHistory();
+            window.location.href = "login.html";
 
         }
 
 
-        // Load history when page opens
-        displayHistory();
+        /* =====================================
+           LOAD HISTORY WHEN PAGE OPENS
+        ====================================== */
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            function() {
+
+                displayHistory();
+
+            }
+        );
 
     </script>
 
-
-    <!-- Student Authentication Script -->
-    <script src="js/auth.js"></script>
-
-    <!-- Navigation Script -->
-    <script src="js/navigation.js"></script>
-
 </body>
+
 </html>
