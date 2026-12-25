@@ -26,7 +26,6 @@ A responsive web application designed to help students prepare for entrance exam
 
 ## Group Members
 1. **ASEFU BEFIRDU…**
-2. **MESERET BIRHAN**
-3. **MIHRET BEZABIH…**
-4. **WANAWA TEFERA**
-5. **ZEWDNESH GIRMAa**
+2. **MESERET BIRHAN**   
+3. **WANAWA TEFERA**
+4. **ZEWDNESH GIRMAa**
