@@ -1,5 +1,4 @@
-﻿
-/* =========================================
+﻿/* =========================================
    ENTRANCE EXAM PREPARATION SYSTEM
    STUDENT AUTHENTICATION SCRIPT
    File: js/auth.js
@@ -28,7 +27,6 @@ function checkStudentLogin() {
     const student = getCurrentStudent();
 
     if (!student) {
-        
         window.location.href = "login.html";
         return false;
     }
@@ -36,15 +34,10 @@ function checkStudentLogin() {
     return true;
 }
 
-// 3. Logout student
+// 3. Logout student directly without confirmation alert
 function logoutStudent() {
-
-    const confirmation = confirm("Are you sure you want to logout?");
-
-    if (confirmation) {
-        localStorage.removeItem("currentStudent");
-        window.location.href = "login.html";
-    }
+    localStorage.removeItem("currentStudent");
+    window.location.href = "login.html";
 }
 
 // 4. Display student name
@@ -85,3 +78,4 @@ function displayStudentStream(elementId) {
 
 // 7. Protect student pages
 checkStudentLogin();
+s
