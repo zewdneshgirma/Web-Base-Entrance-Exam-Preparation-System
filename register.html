@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -9,6 +9,56 @@
     <title>Student Registration - Entrance Exam Preparation System</title>
 
     <link rel="stylesheet" href="style.css">
+
+    <style>
+        /* Custom Phone Prefix Dropdown Style */
+        .phone-input-wrapper {
+            position: relative;
+        }
+
+        .phone-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+            z-index: 1000;
+            margin-top: 4px;
+            overflow: hidden;
+        }
+
+        .phone-option {
+            display: block;
+            width: 100%;
+            padding: 10px 14px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #1e293b;
+            background: #ffffff;
+            border: none;
+            border-bottom: 1px solid #f1f5f9;
+            text-align: left;
+        }
+
+        .phone-option:last-child {
+            border-bottom: none;
+        }
+
+        .phone-option:hover {
+            background-color: #eff6ff;
+            color: #162B4D;
+            font-weight: 600;
+        }
+
+        #message {
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+    </style>
 </head>
 
 <body>
@@ -41,10 +91,11 @@
                 Create your account to start preparing for entrance examinations.
             </p>
 
-            <form id="registerForm">
+            <form id="registerForm" autocomplete="off">
 
                 <!-- Full Name -->
                 <div class="form-group">
+
                     <label for="fullName">Full Name</label>
 
                     <input
@@ -53,11 +104,14 @@
                         placeholder="Enter your full name"
                         required
                         minlength="3"
+                        autocomplete="off"
                     >
+
                 </div>
 
                 <!-- Email -->
                 <div class="form-group">
+
                     <label for="email">Email Address</label>
 
                     <input
@@ -65,7 +119,9 @@
                         id="email"
                         placeholder="Enter your email address"
                         required
+                        autocomplete="off"
                     >
+
                 </div>
 
                 <!-- Phone Number -->
@@ -73,17 +129,43 @@
 
                     <label for="phone">Phone Number</label>
 
-                    <input
-                        type="tel"
-                        id="phone"
-                        placeholder="Phone Number"
-                        required
-                        minlength="12"
-                        maxlength="12"
-                        pattern="251[79][0-9]{8}"
-                        inputmode="numeric"
-                        title="Enter a valid 12-digit Ethio Telecom (2519...) or Safaricom (2517...) number."
-                    >
+                    <div class="phone-input-wrapper">
+
+                        <input
+                            type="text"
+                            id="phone"
+                            name="student_phone_custom"
+                            placeholder="Click to select 2519 or 2517"
+                            required
+                            minlength="12"
+                            maxlength="12"
+                            pattern="251[79][0-9]{8}"
+                            inputmode="numeric"
+                            autocomplete="off"
+                            title="Enter a valid 12-digit number starting with 2519 or 2517."
+                        >
+
+                        <div id="phoneDropdown" class="phone-dropdown">
+
+                            <button
+                                type="button"
+                                class="phone-option"
+                                onclick="selectPhonePrefix('2519')"
+                            >
+                                <strong>2519</strong> - Ethio Telecom
+                            </button>
+
+                            <button
+                                type="button"
+                                class="phone-option"
+                                onclick="selectPhonePrefix('2517')"
+                            >
+                                <strong>2517</strong> - Safaricom
+                            </button>
+
+                        </div>
+
+                    </div>
 
                 </div>
 
@@ -119,6 +201,7 @@
                         placeholder="Create a password"
                         required
                         minlength="6"
+                        autocomplete="new-password"
                     >
 
                 </div>
@@ -134,12 +217,17 @@
                         placeholder="Confirm your password"
                         required
                         minlength="6"
+                        autocomplete="new-password"
                     >
 
                 </div>
 
                 <!-- Error / Success Message -->
-                <p id="message" style="margin-bottom: 15px;"></p>
+                <p
+                    id="message"
+                    role="status"
+                    aria-live="polite"
+                ></p>
 
                 <!-- Register Button -->
                 <button type="submit" class="btn-primary">
@@ -175,39 +263,98 @@
     <!-- Registration JavaScript -->
     <script>
 
+        // Get Phone Elements
+        const phoneInput = document.getElementById("phone");
+        const phoneDropdown = document.getElementById("phoneDropdown");
+
+        // Show Phone Dropdown
+        phoneInput.addEventListener("focus", function () {
+            phoneDropdown.style.display = "block";
+        });
+
+        phoneInput.addEventListener("click", function () {
+            phoneDropdown.style.display = "block";
+        });
+
+        // Close Dropdown When Clicking Outside
+        document.addEventListener("click", function (event) {
+
+            if (
+                !phoneInput.contains(event.target) &&
+                !phoneDropdown.contains(event.target)
+            ) {
+                phoneDropdown.style.display = "none";
+            }
+
+        });
+
+        // Allow Only Numbers
+        phoneInput.addEventListener("input", function () {
+
+            this.value = this.value.replace(/[^0-9]/g, "");
+
+        });
+
+        // Select Phone Prefix
+        function selectPhonePrefix(prefix) {
+
+            phoneInput.value = prefix;
+
+            phoneDropdown.style.display = "none";
+
+            phoneInput.focus();
+
+        }
+
+
         // Get Registration Form
-        const registerForm =
-            document.getElementById("registerForm");
+        const registerForm = document.getElementById("registerForm");
 
         // Handle Form Submission
-        registerForm.addEventListener("submit", function(event) {
+        registerForm.addEventListener("submit", function (event) {
 
             event.preventDefault();
 
-            // Get input values
-            const fullName =
-                document.getElementById("fullName").value.trim();
+            // Get Input Values
+            const fullName = document.getElementById("fullName").value.trim();
 
-            const email =
-                document.getElementById("email").value.trim().toLowerCase();
+            const email = document.getElementById("email").value.trim().toLowerCase();
 
-            const phone =
-                document.getElementById("phone").value.trim();
+            const phone = document.getElementById("phone").value.trim();
 
-            const stream =
-                document.getElementById("stream").value;
+            const stream = document.getElementById("stream").value;
 
-            const password =
-                document.getElementById("password").value;
+            const password = document.getElementById("password").value;
 
-            const confirmPassword =
-                document.getElementById("confirmPassword").value;
+            const confirmPassword = document.getElementById("confirmPassword").value;
 
-            const message =
-                document.getElementById("message");
+            const message = document.getElementById("message");
 
+            // Reset Message
             message.textContent = "";
             message.style.color = "red";
+
+
+            // Validate Full Name
+            if (fullName.length < 3) {
+
+                message.textContent = "Please enter your full name.";
+
+                return;
+
+            }
+
+
+            // Validate Email
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            if (!emailPattern.test(email)) {
+
+                message.textContent = "Please enter a valid email address.";
+
+                return;
+
+            }
 
 
             // Validate Phone Number
@@ -223,11 +370,31 @@
             }
 
 
+            // Validate Stream
+            if (stream === "") {
+
+                message.textContent = "Please select your stream.";
+
+                return;
+
+            }
+
+
+            // Validate Password Length
+            if (password.length < 6) {
+
+                message.textContent =
+                    "Password must contain at least 6 characters.";
+
+                return;
+
+            }
+
+
             // Check Password Matching
             if (password !== confirmPassword) {
 
-                message.textContent =
-                    "Passwords do not match.";
+                message.textContent = "Passwords do not match.";
 
                 return;
 
@@ -239,20 +406,23 @@
 
             try {
 
-                registeredStudents = JSON.parse(
-                    localStorage.getItem("registeredStudents")
-                ) || [];
+                const storedStudents = localStorage.getItem("registeredStudents");
+
+                registeredStudents = storedStudents
+                    ? JSON.parse(storedStudents)
+                    : [];
 
                 if (!Array.isArray(registeredStudents)) {
 
-                    registeredStudents = [];
+                    message.textContent = "Registration data is invalid.";
+
+                    return;
 
                 }
 
             } catch (error) {
 
-                message.textContent =
-                    "Unable to read registration data.";
+                message.textContent = "Unable to read registration data.";
 
                 return;
 
@@ -260,21 +430,19 @@
 
 
             // Check Duplicate Email
-            const existingStudent = registeredStudents.find(
-                function(student) {
+            const existingStudent = registeredStudents.find(function (student) {
 
-                    return (
-                        student.email &&
-                        student.email.trim().toLowerCase() === email
-                    );
+                return (
+                    student &&
+                    student.email &&
+                    student.email.trim().toLowerCase() === email
+                );
 
-                }
-            );
+            });
 
             if (existingStudent) {
 
-                message.textContent =
-                    "This email is already registered.";
+                message.textContent = "This email is already registered.";
 
                 return;
 
@@ -335,7 +503,7 @@
 
 
             // Redirect to Login Page
-            setTimeout(function() {
+            setTimeout(function () {
 
                 window.location.href = "login.html";
 
@@ -345,9 +513,5 @@
 
     </script>
 
-    <!-- Navigation Script -->
-    <script src="js/navigation.js"></script>
-
 </body>
 </html>
-```
